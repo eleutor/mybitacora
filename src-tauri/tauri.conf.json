@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Mi Bitácora",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "identifier": "com.mybitacora.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -34,7 +34,8 @@
     ],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerHooks": "./windows/hooks.nsh"
       }
     },
     "macOS": {
