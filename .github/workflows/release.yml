@@ -1,0 +1,84 @@
+name: Publicar Mi Bitácora
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Instalador de Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Configurar Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias del frontend
+        run: npm ci
+
+      - name: Instalar Rust estable
+        shell: bash
+        run: rustup toolchain install stable --profile minimal --no-self-update && rustup default stable
+
+      - name: Cachear Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Comprobar que la etiqueta coincide con la versión
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "v$VERSION" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::La etiqueta ${GITHUB_REF_NAME} no coincide con la versión v${VERSION} de tauri.conf.json."
+            exit 1
+          fi
+
+      - name: Comprobar el secreto de firma
+        shell: bash
+        env:
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::Falta el secreto TAURI_SIGNING_PRIVATE_KEY con la clave privada de firma de actualizaciones (contenido de mybitacora.key)."
+            exit 1
+          fi
+
+      - name: Apuntar el actualizador a este repositorio
+        run: node scripts/set-updater-endpoint.mjs
+
+      - name: Comprobar el frontend
+        run: npm run build
+
+      - name: Construir y publicar la release
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'Mi Bitácora v__VERSION__'
+          releaseBody: |
+            Aplicación de escritorio de Mi Bitácora para Windows (instalación por usuario, sin administrador).
+
+            Descarga el archivo `Mi Bitácora_*_x64-setup.exe` y ejecútalo. La aplicación instalada comprobará las actualizaciones firmadas y avisará cuando haya una nueva versión.
+
+            Tus datos se quedan en tu equipo. Antes de actualizar o desinstalar, exporta una copia desde Ajustes.
+          releaseDraft: true
+          prerelease: false
+          releaseCommitish: ${{ github.sha }}
+          args: --bundles nsis
+          updaterJsonPreferNsis: true
