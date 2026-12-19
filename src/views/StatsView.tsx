@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useJournal } from '../context/JournalContext';
 import { formatDuration, todayKey, weekdayLong, weekdayShort } from '../lib/dates';
-import { RATINGS, ratingClass, ratingInfo } from '../lib/ratings';
+import { useI18n, type TranslationKey } from '../lib/i18n';
+import { getRatings, ratingClass, ratingInfo } from '../lib/ratings';
 import { computeOverallStats, getTrendPoints } from '../lib/stats';
 import { Icon } from '../components/Icons';
 import { TrendChart } from '../components/TrendChart';
@@ -10,16 +11,18 @@ interface StatsViewProps {
   onGoToday: () => void;
 }
 
-const RANGES: { value: number; label: string }[] = [
-  { value: 30, label: '30 días' },
-  { value: 90, label: '90 días' },
-  { value: 365, label: 'Año' },
+const RANGES: { value: number; labelKey: TranslationKey }[] = [
+  { value: 30, labelKey: 'stats.range.30' },
+  { value: 90, labelKey: 'stats.range.90' },
+  { value: 365, labelKey: 'stats.range.year' },
 ];
 
 export function StatsView({ onGoToday }: StatsViewProps) {
+  const { t } = useI18n();
   const { days, entries, entriesByDate, photos, photosByDate } = useJournal();
   const [range, setRange] = useState(30);
   const today = todayKey();
+  const ratings = getRatings();
 
   const stats = useMemo(
     () => computeOverallStats(days, entriesByDate, entries, photos, photosByDate),
@@ -48,22 +51,19 @@ export function StatsView({ onGoToday }: StatsViewProps) {
       <div className="view">
         <header className="view-head">
           <div>
-            <p className="eyebrow">Con calma</p>
-            <h1>Estadísticas</h1>
+            <p className="eyebrow">{t('stats.eyebrow')}</p>
+            <h1>{t('stats.title')}</h1>
           </div>
         </header>
         <div className="empty-state card">
           <div className="empty-icon" aria-hidden="true">
             <Icon name="chart" size={32} />
           </div>
-          <h2>Aún no hay nada que mirar, y está bien</h2>
-          <p className="muted">
-            Cuando empieces a guardar tus días, aquí verás con calma cómo te has ido sintiendo. No
-            hay prisa ni metas que cumplir.
-          </p>
+          <h2>{t('stats.emptyTitle')}</h2>
+          <p className="muted">{t('stats.emptyText')}</p>
           <button type="button" className="btn primary" onClick={onGoToday}>
             <Icon name="pencil" size={17} />
-            Escribir sobre hoy
+            {t('stats.emptyCta')}
           </button>
         </div>
       </div>
@@ -74,30 +74,33 @@ export function StatsView({ onGoToday }: StatsViewProps) {
     <div className="view">
       <header className="view-head">
         <div>
-          <p className="eyebrow">Con calma</p>
-          <h1>Estadísticas</h1>
+          <p className="eyebrow">{t('stats.eyebrow')}</p>
+          <h1>{t('stats.title')}</h1>
         </div>
-        <span className="muted small-text">Un vistazo amable a tus días</span>
+        <span className="muted small-text">{t('stats.subtitle')}</span>
       </header>
 
       <section className={`card stats-hero ${avgClass}`}>
         <div className="stats-hero-text">
-          <p className="eyebrow">Media de tus días</p>
+          <p className="eyebrow">{t('stats.avg.eyebrow')}</p>
           <div className="avg-big">
             {avg != null ? avg.toFixed(1) : '—'}
             <span>/ 5</span>
           </div>
           <p className="avg-caption">
             {avgInfo
-              ? `${avgInfo.emoji} De media, tus días son «${avgInfo.label.toLowerCase()}».`
-              : 'Todavía no has valorado ningún día.'}
+              ? t('stats.avg.captionWith', {
+                  emoji: avgInfo.emoji,
+                  label: avgInfo.label.toLowerCase(),
+                })
+              : t('stats.avg.captionNone')}
           </p>
           <p className="hint">
             {stats.totalRated === 0
-              ? 'Valora tus días con las caritas para ver tu media. Sin prisa.'
-              : `Calculada sobre ${stats.totalRated} ${
-                  stats.totalRated === 1 ? 'día valorado' : 'días valorados'
-                }. No es una competición: es solo una brújula.`}
+              ? t('stats.avg.hintNone')
+              : stats.totalRated === 1
+                ? t('stats.avg.hintOne')
+                : t('stats.avg.hintOther', { count: stats.totalRated })}
           </p>
         </div>
         <div className="stats-hero-emoji" aria-hidden="true">
@@ -111,14 +114,14 @@ export function StatsView({ onGoToday }: StatsViewProps) {
             <Icon name="book" size={18} />
           </span>
           <span className="stat-value">{stats.recordedDays}</span>
-          <span className="stat-label">Días en tu bitácora</span>
+          <span className="stat-label">{t('stats.tile.days')}</span>
         </div>
         <div className="card stat-tile">
           <span className="stat-icon good">
             <Icon name="sparkles" size={18} />
           </span>
           <span className="stat-value">{stats.goodThingsCount}</span>
-          <span className="stat-label">Cosas buenas rescatadas</span>
+          <span className="stat-label">{t('stats.tile.good')}</span>
         </div>
         <div className="card stat-tile">
           <span className="stat-icon">
@@ -126,7 +129,7 @@ export function StatsView({ onGoToday }: StatsViewProps) {
           </span>
           <span className="stat-value">{stats.totalEntries}</span>
           <span className="stat-label">
-            {stats.textEntries} notas · {stats.audioEntries} audios
+            {t('stats.tile.entries', { notes: stats.textEntries, audios: stats.audioEntries })}
           </span>
         </div>
         <div className="card stat-tile">
@@ -134,21 +137,21 @@ export function StatsView({ onGoToday }: StatsViewProps) {
             <Icon name="image" size={18} />
           </span>
           <span className="stat-value">{stats.photosCount}</span>
-          <span className="stat-label">Fotos guardadas</span>
+          <span className="stat-label">{t('stats.tile.photos')}</span>
         </div>
         <div className="card stat-tile">
           <span className="stat-icon">
             <Icon name="clock" size={18} />
           </span>
           <span className="stat-value">{formatDuration(stats.totalAudioSeconds)}</span>
-          <span className="stat-label">Tiempo hablado con calma</span>
+          <span className="stat-label">{t('stats.tile.audioTime')}</span>
         </div>
       </div>
 
       <section className="card stats-card">
         <div className="section-head">
-          <h3>Cómo has ido sintiendo los días</h3>
-          <div className="segmented small" role="group" aria-label="Periodo">
+          <h3>{t('stats.trend.title')}</h3>
+          <div className="segmented small" role="group" aria-label={t('stats.trend.periodAria')}>
             {RANGES.map((r) => (
               <button
                 key={r.value}
@@ -157,7 +160,7 @@ export function StatsView({ onGoToday }: StatsViewProps) {
                 aria-pressed={range === r.value}
                 onClick={() => setRange(r.value)}
               >
-                {r.label}
+                {t(r.labelKey)}
               </button>
             ))}
           </div>
@@ -168,14 +171,18 @@ export function StatsView({ onGoToday }: StatsViewProps) {
       <div className="stats-two-col">
         <section className="card stats-card">
           <div className="section-head">
-            <h3>Distribución de días</h3>
-            <span className="muted small-text">{stats.totalRated} valorados</span>
+            <h3>{t('stats.dist.title')}</h3>
+            <span className="muted small-text">
+              {stats.totalRated === 1
+                ? t('stats.dist.ratedOne')
+                : t('stats.dist.rated', { count: stats.totalRated })}
+            </span>
           </div>
           {stats.totalRated === 0 ? (
-            <p className="muted small-text">Aún no has valorado ningún día.</p>
+            <p className="muted small-text">{t('stats.dist.none')}</p>
           ) : (
             <div className="dist-list">
-              {[...RATINGS].reverse().map((r) => {
+              {[...ratings].reverse().map((r) => {
                 const count = stats.distribution[r.value] ?? 0;
                 const pct = stats.totalRated > 0 ? (count / stats.totalRated) * 100 : 0;
                 return (
@@ -199,23 +206,20 @@ export function StatsView({ onGoToday }: StatsViewProps) {
 
         <section className="card stats-card">
           <div className="section-head">
-            <h3>Por día de la semana</h3>
+            <h3>{t('stats.weekday.title')}</h3>
             {bestWeekday && (
               <span className="badge accent">
-                Mejor: {weekdayLong(bestWeekday.idx)} ({bestWeekday.avg.toFixed(1)})
+                {t('stats.weekday.best', {
+                  day: weekdayLong(bestWeekday.idx),
+                  avg: bestWeekday.avg.toFixed(1),
+                })}
               </span>
             )}
           </div>
           {stats.totalRated === 0 ? (
-            <p className="muted small-text">
-              Valora algunos días y, si quieres, descubre qué días suelen sentarte mejor.
-            </p>
+            <p className="muted small-text">{t('stats.weekday.none')}</p>
           ) : (
-            <div
-              className="weekday-chart"
-              role="img"
-              aria-label="Media de valoración por día de la semana"
-            >
+            <div className="weekday-chart" role="img" aria-label={t('stats.weekday.aria')}>
               {stats.weekdayAverages.map((value, i) => {
                 const pct = value != null ? Math.max(6, (value / 5) * 100) : 0;
                 return (
@@ -224,8 +228,12 @@ export function StatsView({ onGoToday }: StatsViewProps) {
                     className={`weekday-col${bestWeekday?.idx === i ? ' best' : ''}`}
                     title={
                       value != null
-                        ? `${weekdayLong(i)}: ${value.toFixed(1)} de media (${stats.weekdayCounts[i]} días)`
-                        : `${weekdayLong(i)}: sin datos`
+                        ? t('stats.weekday.tooltipValue', {
+                            day: weekdayLong(i),
+                            avg: value.toFixed(1),
+                            count: stats.weekdayCounts[i],
+                          })
+                        : t('stats.weekday.tooltipNone', { day: weekdayLong(i) })
                     }
                   >
                     <span className="weekday-value">{value != null ? value.toFixed(1) : '—'}</span>

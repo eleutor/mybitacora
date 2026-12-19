@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useJournal } from '../context/JournalContext';
 import { formatLongDate, formatMonthYear, fromDateKey } from '../lib/dates';
+import { locale, useI18n } from '../lib/i18n';
 import { collapseWhitespace, getDaySummary, isDayEmpty, truncate } from '../lib/journal';
-import { RATINGS, ratingClass, ratingInfo } from '../lib/ratings';
+import { getRatings, ratingClass, ratingInfo } from '../lib/ratings';
 import { DayModal } from '../components/DayModal';
 import { Icon } from '../components/Icons';
 
@@ -19,6 +20,7 @@ function normalize(text: string): string {
 }
 
 export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
+  const { t, lang } = useI18n();
   const { days, entriesByDate, photosByDate } = useJournal();
   const [query, setQuery] = useState('');
   const [ratingFilter, setRatingFilter] = useState<number | 'all' | 'none'>('all');
@@ -60,7 +62,7 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
       );
       return haystack.includes(q);
     });
-  }, [allDates, days, entriesByDate, photosByDate, query, ratingFilter]);
+  }, [allDates, days, entriesByDate, photosByDate, query, ratingFilter, lang]);
 
   const groups = useMemo(() => {
     const map = new Map<string, string[]>();
@@ -75,17 +77,21 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
       const [y, m] = key.split('-').map(Number);
       return { key, label: formatMonthYear(y, m), dates };
     });
-  }, [filtered]);
+  }, [filtered, lang]);
+
+  const ratings = [...getRatings()].reverse();
 
   return (
     <div className="view">
       <header className="view-head">
         <div>
-          <p className="eyebrow">Tus días</p>
-          <h1>Diario</h1>
+          <p className="eyebrow">{t('diary.eyebrow')}</p>
+          <h1>{t('diary.title')}</h1>
         </div>
         <span className="muted small-text">
-          {allDates.length === 1 ? '1 día guardado' : `${allDates.length} días guardados`}
+          {allDates.length === 1
+            ? t('diary.savedOne')
+            : t('diary.savedOther', { count: allDates.length })}
         </span>
       </header>
 
@@ -96,21 +102,21 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
             <input
               type="search"
               className="search-input"
-              placeholder="Buscar en notas, audios, fotos o momentos buenos…"
+              placeholder={t('diary.searchPlaceholder')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Buscar en el diario"
+              aria-label={t('diary.searchAria')}
             />
           </div>
-          <div className="chips" role="group" aria-label="Filtrar por valoración">
+          <div className="chips" role="group" aria-label={t('diary.filterAria')}>
             <button
               type="button"
               className={`chip${ratingFilter === 'all' ? ' active' : ''}`}
               onClick={() => setRatingFilter('all')}
             >
-              Todos
+              {t('diary.all')}
             </button>
-            {[...RATINGS].reverse().map((r) => (
+            {ratings.map((r) => (
               <button
                 key={r.value}
                 type="button"
@@ -126,7 +132,7 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
               className={`chip${ratingFilter === 'none' ? ' active' : ''}`}
               onClick={() => setRatingFilter(ratingFilter === 'none' ? 'all' : 'none')}
             >
-              Sin valorar
+              {t('diary.unrated')}
             </button>
           </div>
         </div>
@@ -137,20 +143,17 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
           <div className="empty-icon" aria-hidden="true">
             <Icon name="book" size={32} />
           </div>
-          <h2>Aquí irán apareciendo tus días</h2>
-          <p className="muted">
-            No hay prisa. Cuando quieras, escribe o graba cómo ha ido tu día, guarda una foto o
-            rescata algo bueno de la jornada.
-          </p>
+          <h2>{t('diary.emptyTitle')}</h2>
+          <p className="muted">{t('diary.emptyText')}</p>
           <button type="button" className="btn primary" onClick={onGoToday}>
             <Icon name="pencil" size={17} />
-            Escribir sobre hoy
+            {t('diary.emptyCta')}
           </button>
         </div>
       ) : filtered.length === 0 ? (
         <div className="empty-card">
           <Icon name="search" size={24} />
-          <p>No hay días que coincidan con tu búsqueda.</p>
+          <p>{t('diary.noResults')}</p>
           <button
             type="button"
             className="link-btn"
@@ -159,7 +162,7 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
               setRatingFilter('all');
             }}
           >
-            Limpiar filtros
+            {t('diary.clearFilters')}
           </button>
         </div>
       ) : (
@@ -183,10 +186,10 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
                   const d = fromDateKey(date);
                   const emptySummaryText =
                     photoList.length > 0
-                      ? 'Un día guardado en fotos.'
+                      ? t('diary.emptySummaryPhotos')
                       : list.length > 0
-                        ? 'Sin resumen. Abre el día para ver lo que guardaste.'
-                        : 'Solo la valoración del día.';
+                        ? t('diary.emptySummaryEntries')
+                        : t('diary.emptySummaryRating');
                   return (
                     <button
                       key={date}
@@ -197,7 +200,7 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
                       <div className="diary-date">
                         <span className="diary-daynum">{d.getDate()}</span>
                         <span className="diary-weekday">
-                          {new Intl.DateTimeFormat('es-ES', { weekday: 'short' })
+                          {new Intl.DateTimeFormat(locale(), { weekday: 'short' })
                             .format(d)
                             .replace('.', '')}
                         </span>
@@ -210,7 +213,7 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
                               {info.emoji} {info.label}
                             </span>
                           ) : (
-                            <span className="rating-chip rating-none">Sin valorar</span>
+                            <span className="rating-chip rating-none">{t('diary.unrated')}</span>
                           )}
                         </div>
                         <p className={`diary-summary${summary ? '' : ' muted'}`}>
@@ -222,7 +225,7 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
                             <span>
                               {collapseWhitespace(good) === summary
                                 ? truncate(good, 140)
-                                : `Algo bueno: ${truncate(good, 140)}`}
+                                : t('diary.goodPrefix', { text: truncate(good, 140) })}
                             </span>
                           </p>
                         )}
@@ -243,7 +246,7 @@ export function DiaryView({ onOpenSettings, onGoToday }: DiaryViewProps) {
                             </span>
                           )}
                           {list.length === 0 && photoList.length === 0 && (
-                            <span className="muted small-text">Sin notas ni fotos</span>
+                            <span className="muted small-text">{t('diary.noNotesPhotos')}</span>
                           )}
                         </div>
                       </div>

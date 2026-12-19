@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { EntryRecord } from '../types';
 import { formatDuration, formatRelativeTime } from '../lib/dates';
+import { useI18n } from '../lib/i18n';
 import { AudioPlayer } from './AudioPlayer';
 import { Icon } from './Icons';
 
@@ -11,6 +12,7 @@ interface EntryCardProps {
 }
 
 export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
+  const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(entry.text);
   const [confirming, setConfirming] = useState(false);
@@ -67,7 +69,7 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
         <div className="entry-meta">
           <span className="entry-type">
             <Icon name={isAudio ? 'mic' : 'pencil'} size={14} />
-            {isAudio ? 'Audio' : 'Nota'}
+            {isAudio ? t('entry.audio') : t('entry.note')}
           </span>
           <span className="entry-dot">·</span>
           <span className="entry-time">{time}</span>
@@ -84,8 +86,8 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
               type="button"
               className="icon-btn small"
               onClick={startEdit}
-              aria-label={isAudio ? 'Editar transcripción' : 'Editar nota'}
-              title={isAudio ? 'Editar transcripción' : 'Editar nota'}
+              aria-label={isAudio ? t('entry.editTranscript') : t('entry.editNote')}
+              title={isAudio ? t('entry.editTranscript') : t('entry.editNote')}
             >
               <Icon name="pencil" size={15} />
             </button>
@@ -93,8 +95,8 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
               type="button"
               className="icon-btn small danger"
               onClick={() => setConfirming(true)}
-              aria-label="Eliminar entrada"
-              title="Eliminar entrada"
+              aria-label={t('entry.deleteAria')}
+              title={t('entry.deleteAria')}
             >
               <Icon name="trash" size={15} />
             </button>
@@ -111,7 +113,9 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
             className="textarea"
             value={draft}
             rows={3}
-            placeholder={isAudio ? 'Escribe la transcripción…' : 'Escribe tu nota…'}
+            placeholder={
+              isAudio ? t('entry.transcriptPlaceholder') : t('entry.notePlaceholder')
+            }
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -126,7 +130,7 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
           />
           <div className="entry-edit-actions">
             <button type="button" className="btn ghost small" onClick={() => setEditing(false)}>
-              Cancelar
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -135,7 +139,7 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
               disabled={busy}
             >
               <Icon name="check" size={15} />
-              Guardar
+              {t('entry.save')}
             </button>
           </div>
         </div>
@@ -143,15 +147,13 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
         <p className={`entry-text${isAudio ? ' transcript' : ''}`}>{entry.text}</p>
       ) : (
         <p className="entry-empty">
-          {isAudio
-            ? 'Sin transcripción. Pulsa el lápiz para añadirla.'
-            : 'Nota vacía.'}
+          {isAudio ? t('entry.noTranscript') : t('entry.emptyNote')}
         </p>
       )}
 
       {confirming && (
         <div className="confirm-bar">
-          <span>¿Eliminar esta entrada?</span>
+          <span>{t('entry.deleteConfirm')}</span>
           <div className="confirm-actions">
             <button
               type="button"
@@ -159,7 +161,7 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
               onClick={() => setConfirming(false)}
               disabled={busy}
             >
-              Cancelar
+              {t('common.cancel')}
             </button>
             <button
               type="button"
@@ -168,7 +170,7 @@ export function EntryCard({ entry, onSaveText, onDelete }: EntryCardProps) {
               disabled={busy}
             >
               <Icon name="trash" size={14} />
-              Eliminar
+              {t('entry.delete')}
             </button>
           </div>
         </div>

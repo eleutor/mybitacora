@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { useJournal } from '../context/JournalContext';
 import { usePhotoUrl } from '../hooks/usePhotoUrl';
+import { useI18n } from '../lib/i18n';
 import type { PhotoRecord } from '../types';
 import { Icon } from './Icons';
 import { PhotoLightbox } from './PhotoLightbox';
@@ -24,6 +25,7 @@ function PhotoThumb({
   onCancelRemove,
   onRemove,
 }: PhotoThumbProps) {
+  const { t } = useI18n();
   const { url, failed } = usePhotoUrl(photo.id);
 
   return (
@@ -33,13 +35,13 @@ function PhotoThumb({
         className="photo-open"
         onClick={onOpen}
         disabled={!url}
-        aria-label={`Ver foto: ${photo.name}`}
+        aria-label={t('photos.viewAria', { name: photo.name })}
       >
         {url ? (
           <img src={url} alt={photo.name} loading="lazy" />
         ) : (
           <span className="photo-placeholder">
-            {failed ? 'No disponible' : <span className="spinner" aria-hidden="true" />}
+            {failed ? t('photos.unavailable') : <span className="spinner" aria-hidden="true" />}
           </span>
         )}
       </button>
@@ -48,21 +50,21 @@ function PhotoThumb({
           type="button"
           className="photo-remove"
           onClick={onAskRemove}
-          aria-label="Quitar foto"
-          title="Quitar foto"
+          aria-label={t('photos.removeAria')}
+          title={t('photos.removeAria')}
         >
           <Icon name="x" size={14} />
         </button>
       )}
       {confirming && (
-        <div className="photo-confirm" role="group" aria-label="Confirmar quitar foto">
-          <span>¿Quitar esta foto?</span>
+        <div className="photo-confirm" role="group" aria-label={t('photos.confirmAria')}>
+          <span>{t('photos.removeConfirm')}</span>
           <div className="photo-confirm-actions">
             <button type="button" className="btn small ghost" onClick={onCancelRemove} disabled={removing}>
-              No
+              {t('photos.removeNo')}
             </button>
             <button type="button" className="btn small danger" onClick={onRemove} disabled={removing}>
-              {removing ? '…' : 'Quitar'}
+              {removing ? '…' : t('photos.removeYes')}
             </button>
           </div>
         </div>
@@ -76,6 +78,7 @@ interface PhotosCardProps {
 }
 
 export function PhotosCard({ date }: PhotosCardProps) {
+  const { t } = useI18n();
   const { photosByDate, addPhotos, removePhoto } = useJournal();
   const photos = photosByDate[date] ?? [];
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -98,12 +101,12 @@ export function PhotosCard({ date }: PhotosCardProps) {
       } else if (result.skipped > 0) {
         setError(
           result.skipped === 1
-            ? 'Se ha ignorado 1 archivo porque no era una imagen válida.'
-            : `Se han ignorado ${result.skipped} archivos porque no eran imágenes válidas.`,
+            ? t('photos.skippedOne')
+            : t('photos.skippedMany', { count: result.skipped }),
         );
       }
     } catch {
-      setError('No se pudieron guardar las fotos. Inténtalo de nuevo.');
+      setError(t('photos.addError'));
     } finally {
       setBusy(false);
     }
@@ -117,7 +120,7 @@ export function PhotosCard({ date }: PhotosCardProps) {
       setConfirmId(null);
       if (lightboxId === photo.id) setLightboxId(null);
     } catch {
-      setError('No se pudo quitar la foto. Inténtalo de nuevo.');
+      setError(t('photos.removeError'));
     } finally {
       setRemovingId(null);
     }
@@ -147,7 +150,7 @@ export function PhotosCard({ date }: PhotosCardProps) {
   return (
     <section
       className={`card photos-card${dragging ? ' dragging' : ''}`}
-      aria-label="Fotos del día"
+      aria-label={t('photos.aria')}
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
@@ -158,8 +161,8 @@ export function PhotosCard({ date }: PhotosCardProps) {
             <Icon name="image" size={18} />
           </span>
           <div>
-            <h3>Fotos del día</h3>
-            <p className="hint">Las imágenes que mejor representan este día.</p>
+            <h3>{t('photos.title')}</h3>
+            <p className="hint">{t('photos.hint')}</p>
           </div>
         </div>
         <button
@@ -169,7 +172,7 @@ export function PhotosCard({ date }: PhotosCardProps) {
           disabled={busy}
         >
           <Icon name="plus" size={15} />
-          {busy ? 'Guardando…' : 'Añadir fotos'}
+          {busy ? t('photos.saving') : t('photos.add')}
         </button>
         <input
           ref={inputRef}
@@ -203,7 +206,7 @@ export function PhotosCard({ date }: PhotosCardProps) {
       ) : (
         <div className="photo-empty">
           <Icon name="image" size={22} />
-          <span>Arrastra aquí tus fotos o pulsa «Añadir fotos».</span>
+          <span>{t('photos.empty')}</span>
         </div>
       )}
 

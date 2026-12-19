@@ -1,4 +1,5 @@
 // Minimal typings and helpers for the Web Speech API + optional Whisper fallback.
+import { whisperLanguage } from './i18n';
 
 export interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -78,7 +79,7 @@ export async function transcribeWithWhisper(
   const form = new FormData();
   form.append('file', new File([blob], `audio.${ext}`, { type: mime || 'audio/webm' }));
   form.append('model', 'whisper-1');
-  form.append('language', 'es');
+  form.append('language', whisperLanguage());
   form.append('response_format', 'json');
 
   const res = await fetch('https://api.openai.com/v1/audio/transcriptions', {

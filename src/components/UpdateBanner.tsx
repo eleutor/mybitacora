@@ -1,25 +1,27 @@
 import type { UpdaterController } from '../hooks/useUpdater';
+import { formatNumber, useI18n, type TranslationKey } from '../lib/i18n';
 import { Icon } from './Icons';
 
-function formatMegabytes(bytes: number): string {
-  const mb = bytes / (1024 * 1024);
-  return `${mb.toLocaleString('es-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
-}
-
 function progressLabel(
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string,
   phase: UpdaterController['phase'],
   downloaded: number,
   total: number | null,
 ): string {
-  if (phase === 'installing') return 'Instalando la actualización…';
-  if (phase === 'restarting') return 'Reiniciando Mi Bitácora…';
+  if (phase === 'installing') return t('updates.progress.installing');
+  if (phase === 'restarting') return t('updates.progress.restarting');
   if (total && total > 0) {
     const pct = Math.min(100, Math.round((downloaded / total) * 100));
-    return `Descargando actualización… ${pct} %`;
+    return t('updates.progress.downloadingPct', { percent: pct });
   }
   return downloaded > 0
-    ? `Descargando actualización… ${formatMegabytes(downloaded)}`
-    : 'Descargando actualización…';
+    ? t('updates.progress.downloadingMb', {
+        mb: formatNumber(downloaded / (1024 * 1024), {
+          maximumFractionDigits: 1,
+          minimumFractionDigits: 1,
+        }),
+      })
+    : t('updates.progress.downloading');
 }
 
 interface UpdateBannerProps {
@@ -27,6 +29,7 @@ interface UpdateBannerProps {
 }
 
 export function UpdateBanner({ updater }: UpdateBannerProps) {
+  const { t } = useI18n();
   const { updateInfo, phase, progress, error, dismissed } = updater;
   if (!updateInfo || dismissed) return null;
 
@@ -42,7 +45,7 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
     <div className="update-banner-wrap">
       <section
         className={`update-banner card${busy ? ' is-busy' : ''}${installFailed ? ' has-error' : ''}`}
-        aria-label="Actualización disponible"
+        aria-label={t('updates.banner.aria')}
         aria-live="polite"
       >
         <span className="update-banner-icon" aria-hidden="true">
@@ -51,18 +54,18 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
         <div className="update-banner-body">
           <strong className="update-banner-title">
             {busy && phase !== 'downloading'
-              ? 'Actualizando Mi Bitácora'
-              : `Nueva versión disponible · v${updateInfo.version}`}
+              ? t('updates.banner.updating')
+              : t('updates.banner.available', { version: updateInfo.version })}
           </strong>
           {busy ? (
             <>
               <p className="update-banner-text">
-                {progressLabel(phase, downloaded, total)} No cierres la aplicación.
+                {progressLabel(t, phase, downloaded, total)} {t('updates.progress.dontClose')}
               </p>
               <div
                 className={`update-progress${pct == null ? ' indeterminate' : ''}`}
                 role="progressbar"
-                aria-label="Progreso de la actualización"
+                aria-label={t('settings.updates.progressAria')}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={pct ?? undefined}
@@ -72,12 +75,10 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
             </>
           ) : installFailed ? (
             <p className="update-banner-text error-text">
-              {error?.message ?? 'No se pudo instalar la actualización.'}
+              {error?.message ?? t('updates.error.install')}
             </p>
           ) : (
-            <p className="update-banner-text">
-              {notes || 'Incluye mejoras y correcciones. Se instalará en unos segundos.'}
-            </p>
+            <p className="update-banner-text">{notes || t('updates.banner.defaultNotes')}</p>
           )}
         </div>
         {!busy && (
@@ -88,7 +89,7 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
               onClick={updater.dismiss}
               disabled={updater.busy}
             >
-              Más tarde
+              {t('updates.banner.later')}
             </button>
             <button
               type="button"
@@ -97,7 +98,7 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
               disabled={updater.busy}
             >
               <Icon name={installFailed ? 'refresh' : 'download'} size={15} />
-              {installFailed ? 'Reintentar' : 'Instalar y reiniciar'}
+              {installFailed ? t('updates.banner.retry') : t('updates.banner.install')}
             </button>
           </div>
         )}

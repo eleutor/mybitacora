@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useModalBehavior } from '../hooks/useModalBehavior';
+import { useI18n } from '../lib/i18n';
 import { DayEditor } from './DayEditor';
 import { Icon } from './Icons';
 
@@ -10,6 +11,7 @@ interface DayModalProps {
 }
 
 export function DayModal({ date, onClose, onOpenSettings }: DayModalProps) {
+  const { t } = useI18n();
   useModalBehavior(onClose);
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
@@ -28,14 +30,14 @@ export function DayModal({ date, onClose, onOpenSettings }: DayModalProps) {
         className="modal-panel day-modal"
         role="dialog"
         aria-modal="true"
-        aria-label="Detalle del día"
+        aria-label={t('day.modalAria')}
       >
         <button
           ref={closeRef}
           type="button"
           className="icon-btn modal-close"
           onClick={onClose}
-          aria-label="Cerrar"
+          aria-label={t('common.close')}
         >
           <Icon name="x" size={20} />
         </button>

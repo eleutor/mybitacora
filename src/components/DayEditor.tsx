@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useJournal } from '../context/JournalContext';
 import { useDraftField } from '../hooks/useDraftField';
 import { addDays, formatLongDate, todayKey } from '../lib/dates';
+import { useI18n } from '../lib/i18n';
 import { isDayEmpty } from '../lib/journal';
 import { ratingInfo } from '../lib/ratings';
 import { Composer } from './Composer';
@@ -18,6 +19,7 @@ interface DayEditorProps {
 }
 
 export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
+  const { t } = useI18n();
   const {
     days,
     entriesByDate,
@@ -42,7 +44,12 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
   const [deletingDay, setDeletingDay] = useState(false);
 
   const today = todayKey();
-  const eyebrow = date === today ? 'Hoy' : date === addDays(today, -1) ? 'Ayer' : 'Diario';
+  const eyebrow =
+    date === today
+      ? t('day.today')
+      : date === addDays(today, -1)
+        ? t('day.yesterday')
+        : t('day.diary');
   const info = ratingInfo(day?.rating ?? null);
   const audioCount = entries.filter((e) => e.type === 'audio').length;
   const noteCount = entries.length - audioCount;
@@ -70,7 +77,7 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
           <h2 className="day-title">{formatLongDate(date)}</h2>
         </div>
         {(entries.length > 0 || photos.length > 0) && (
-          <div className="day-counts" aria-label="Resumen de recuerdos del día">
+          <div className="day-counts" aria-label={t('day.countsAria')}>
             {noteCount > 0 && (
               <span className="pill">
                 <Icon name="pencil" size={13} /> {noteCount}
@@ -92,7 +99,7 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
 
       <section className="card day-rating-card">
         <div className="section-head">
-          <h3>¿Qué tal ha ido el día?</h3>
+          <h3>{t('day.rating.title')}</h3>
           {info && (
             <span className={`rating-current rating-${info.value}`}>
               {info.emoji} {info.label}
@@ -101,7 +108,8 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
         </div>
         <RatingPicker value={day?.rating ?? null} onChange={(v) => void updateDay(date, { rating: v })} />
         <label className="field-label" htmlFor={`summary-${date}`}>
-          Resumen del día <span className="muted">(opcional, para reconocerlo en el calendario)</span>
+          {t('day.rating.summaryLabel')}{' '}
+          <span className="muted">{t('day.rating.summaryOptional')}</span>
         </label>
         <input
           id={`summary-${date}`}
@@ -109,7 +117,7 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
           type="text"
           maxLength={140}
           value={summaryField.value}
-          placeholder="En una frase: ¿cómo recordarías este día?"
+          placeholder={t('day.rating.summaryPlaceholder')}
           onChange={(e) => summaryField.setValue(e.target.value)}
           onBlur={summaryField.flush}
           onKeyDown={(e) => {
@@ -118,20 +126,22 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
         />
       </section>
 
-      <section className="day-thoughts" aria-label="Tus pensamientos de hoy">
+      <section className="day-thoughts" aria-label={t('day.thoughtsAria')}>
         <div className="section-head">
           <div>
-            <h3>Cuéntalo a tu manera</h3>
-            <p className="hint">Escribe o graba lo que quieras soltar. Es solo tuyo.</p>
+            <h3>{t('day.thoughts.title')}</h3>
+            <p className="hint">{t('day.thoughts.hint')}</p>
           </div>
         </div>
         <Composer date={date} onOpenSettings={onOpenSettings} />
         {entries.length > 0 && (
           <>
             <div className="section-head entries-head">
-              <h3>Lo que has guardado</h3>
+              <h3>{t('day.saved.title')}</h3>
               <span className="muted small-text">
-                {entries.length === 1 ? '1 entrada' : `${entries.length} entradas`}
+                {entries.length === 1
+                  ? t('day.entries.one')
+                  : t('day.entries.other', { count: entries.length })}
               </span>
             </div>
             <div className="entry-list">
@@ -161,10 +171,7 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
         <div className="day-footer">
           {confirmDeleteDay ? (
             <div className="confirm-bar standalone">
-              <span>
-                ¿Borrar todo lo de este día? Se eliminarán la valoración, las notas, los audios y las
-                fotos.
-              </span>
+              <span>{t('day.delete.confirm')}</span>
               <div className="confirm-actions">
                 <button
                   type="button"
@@ -172,7 +179,7 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
                   onClick={() => setConfirmDeleteDay(false)}
                   disabled={deletingDay}
                 >
-                  Cancelar
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="button"
@@ -181,7 +188,7 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
                   disabled={deletingDay}
                 >
                   <Icon name="trash" size={14} />
-                  {deletingDay ? 'Borrando…' : 'Borrar día'}
+                  {deletingDay ? t('day.delete.deleting') : t('day.delete.button')}
                 </button>
               </div>
             </div>
@@ -192,7 +199,7 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
               onClick={() => setConfirmDeleteDay(true)}
             >
               <Icon name="trash" size={14} />
-              Borrar este día
+              {t('day.delete.button')}
             </button>
           )}
         </div>

@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { JournalProvider, useJournal } from './context/JournalContext';
+import { useI18n } from './lib/i18n';
 import {
   applyTheme,
   getThemePreference,
   setThemePreference,
   type ThemePreference,
 } from './lib/settings';
+import { isLockEnabled } from './lib/lock';
 import { Icon, type IconName } from './components/Icons';
+import { LockScreen } from './components/LockScreen';
 import { SettingsModal } from './components/SettingsModal';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useUpdater } from './hooks/useUpdater';
@@ -19,20 +22,13 @@ type Route = 'hoy' | 'diario' | 'calendario' | 'estadisticas';
 
 const ROUTES: Route[] = ['hoy', 'diario', 'calendario', 'estadisticas'];
 
-const NAV: { route: Route; label: string; shortLabel: string; icon: IconName }[] = [
-  { route: 'hoy', label: 'Hoy', shortLabel: 'Hoy', icon: 'sun' },
-  { route: 'diario', label: 'Diario', shortLabel: 'Diario', icon: 'book' },
-  { route: 'calendario', label: 'Calendario', shortLabel: 'Calendario', icon: 'calendar' },
-  { route: 'estadisticas', label: 'Estadísticas', shortLabel: 'Stats', icon: 'chart' },
-];
-
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
   return (ROUTES as string[]).includes(hash) ? (hash as Route) : 'hoy';
 }
 
 function useHashRoute(): [Route, (route: Route) => void] {
-  const [route, setRoute] = useState<Route>(readRoute);
+  const [route, setRoute] = useState(readRoute);
   useEffect(() => {
     const onChange = () => setRoute(readRoute());
     window.addEventListener('hashchange', onChange);
@@ -51,12 +47,35 @@ function useHashRoute(): [Route, (route: Route) => void] {
   return [route, navigate];
 }
 
-function Shell() {
+interface ShellProps {
+  onLockNow?: () => void;
+  onLockStateChange: (enabled: boolean) => void;
+}
+
+function Shell({ onLockNow, onLockStateChange }: ShellProps) {
+  const { t } = useI18n();
   const [route, navigate] = useHashRoute();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [themePref, setThemePref] = useState<ThemePreference>(() => getThemePreference());
   const { loading } = useJournal();
   const updater = useUpdater();
+
+  const nav: { route: Route; label: string; shortLabel: string; icon: IconName }[] = [
+    { route: 'hoy', label: t('nav.today'), shortLabel: t('nav.today'), icon: 'sun' },
+    { route: 'diario', label: t('nav.diary'), shortLabel: t('nav.diary'), icon: 'book' },
+    {
+      route: 'calendario',
+      label: t('nav.calendar'),
+      shortLabel: t('nav.calendar'),
+      icon: 'calendar',
+    },
+    {
+      route: 'estadisticas',
+      label: t('nav.stats'),
+      shortLabel: t('nav.statsShort'),
+      icon: 'chart',
+    },
+  ];
 
   useEffect(() => {
     applyTheme(themePref);
@@ -81,16 +100,16 @@ function Shell() {
     <div className="app">
       <header className="topbar">
         <div className="topbar-inner">
-          <button type="button" className="brand" onClick={goToday} aria-label="Mi Bitácora, ir a hoy">
-            <img src="/icon.svg" width={34} height={34} alt="" />
+          <button type="button" className="brand" onClick={goToday} aria-label={t('app.brandAria')}>
+            <img src="/icon.svg" width={32} height={32} alt="" />
             <span className="brand-text">
               <span className="brand-name">Mi Bitácora</span>
-              <span className="brand-tag">Tu día a día, con voz</span>
+              <span className="brand-tag">{t('app.tagline')}</span>
             </span>
           </button>
 
-          <nav className="main-nav" aria-label="Secciones">
-            {NAV.map((item) => (
+          <nav className="main-nav" aria-label={t('nav.aria')}>
+            {nav.map((item) => (
               <button
                 key={item.route}
                 type="button"
@@ -98,7 +117,7 @@ function Shell() {
                 aria-current={route === item.route ? 'page' : undefined}
                 onClick={() => navigate(item.route)}
               >
-                <Icon name={item.icon} size={18} />
+                <Icon name={item.icon} size={17} />
                 {item.label}
               </button>
             ))}
@@ -109,19 +128,32 @@ function Shell() {
               type="button"
               className="icon-btn"
               onClick={toggleTheme}
-              aria-label={resolvedTheme === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
-              title={resolvedTheme === 'dark' ? 'Tema claro' : 'Tema oscuro'}
+              aria-label={
+                resolvedTheme === 'dark' ? t('topbar.themeToLight') : t('topbar.themeToDark')
+              }
+              title={resolvedTheme === 'dark' ? t('topbar.themeLight') : t('topbar.themeDark')}
             >
-              <Icon name={resolvedTheme === 'dark' ? 'sun' : 'moon'} size={19} />
+              <Icon name={resolvedTheme === 'dark' ? 'sun' : 'moon'} size={18} />
             </button>
+            {onLockNow && (
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={onLockNow}
+                aria-label={t('topbar.lockNow')}
+                title={t('topbar.lockNow')}
+              >
+                <Icon name="lock" size={18} />
+              </button>
+            )}
             <button
               type="button"
               className="icon-btn"
               onClick={openSettings}
-              aria-label="Abrir ajustes"
-              title="Ajustes"
+              aria-label={t('topbar.settingsAria')}
+              title={t('topbar.settings')}
             >
-              <Icon name="settings" size={19} />
+              <Icon name="settings" size={18} />
             </button>
           </div>
         </div>
@@ -133,7 +165,7 @@ function Shell() {
         {loading ? (
           <div className="loading-state">
             <span className="spinner" aria-hidden="true" />
-            <p>Cargando tu bitácora…</p>
+            <p>{t('loading')}</p>
           </div>
         ) : route === 'hoy' ? (
           <TodayView onOpenSettings={openSettings} />
@@ -146,8 +178,8 @@ function Shell() {
         )}
       </main>
 
-      <nav className="bottom-nav" aria-label="Secciones">
-        {NAV.map((item) => (
+      <nav className="bottom-nav" aria-label={t('nav.aria')}>
+        {nav.map((item) => (
           <button
             key={item.route}
             type="button"
@@ -155,7 +187,7 @@ function Shell() {
             aria-current={route === item.route ? 'page' : undefined}
             onClick={() => navigate(item.route)}
           >
-            <Icon name={item.icon} size={21} />
+            <Icon name={item.icon} size={20} />
             <span>{item.shortLabel}</span>
           </button>
         ))}
@@ -167,16 +199,38 @@ function Shell() {
           themePref={themePref}
           onThemeChange={changeTheme}
           updater={updater}
+          onLockNow={onLockNow}
+          onLockStateChange={onLockStateChange}
         />
       )}
     </div>
   );
 }
 
-export function App() {
+function AppGate() {
+  const [lockEnabled, setLockEnabled] = useState(() => isLockEnabled());
+  const [unlocked, setUnlocked] = useState(() => !isLockEnabled());
+  const unlock = useCallback(() => setUnlocked(true), []);
+
+  const handleLockStateChange = (enabled: boolean) => {
+    setLockEnabled(enabled);
+    if (!enabled) setUnlocked(true);
+  };
+
+  if (lockEnabled && !unlocked) {
+    return <LockScreen onUnlocked={unlock} />;
+  }
+
   return (
     <JournalProvider>
-      <Shell />
+      <Shell
+        onLockNow={lockEnabled ? () => setUnlocked(false) : undefined}
+        onLockStateChange={handleLockStateChange}
+      />
     </JournalProvider>
   );
+}
+
+export function App() {
+  return <AppGate />;
 }

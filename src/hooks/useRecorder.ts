@@ -6,6 +6,7 @@ import {
   type SpeechRecognitionLike,
 } from '../lib/speech';
 import { getApiKey } from '../lib/settings';
+import { speechLocale, tr } from '../lib/i18n';
 
 export interface RecordingResult {
   blob: Blob;
@@ -69,15 +70,14 @@ export function useRecorder() {
       if (!transcript) {
         const apiKey = getApiKey();
         if (apiKey) {
-          setLiveNotice('Transcribiendo con IA…');
+          setLiveNotice(tr('recorder.transcribing'));
           try {
             transcript = await transcribeWithWhisper(blob, apiKey, mimeRef.current);
           } catch (err) {
-            warning = `No se pudo transcribir automáticamente: ${(err as Error).message}. Puedes escribir la transcripción a mano.`;
+            warning = tr('recorder.warningWhisper', { error: (err as Error).message });
           }
         } else if (!getSpeechRecognition() || speechBlockedRef.current) {
-          warning =
-            'No se pudo transcribir automáticamente. Puedes escribir la transcripción a mano al guardar.';
+          warning = tr('recorder.warningNoSpeech');
         }
       }
 
@@ -116,7 +116,7 @@ export function useRecorder() {
         speechBlockedRef.current = true;
         return;
       }
-      rec.lang = 'es-ES';
+      rec.lang = speechLocale();
       rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
@@ -146,15 +146,11 @@ export function useRecorder() {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           wantRecognitionRef.current = false;
           speechBlockedRef.current = true;
-          setLiveNotice(
-            'El navegador no permite la transcripción automática. El audio se guardará igualmente.',
-          );
+          setLiveNotice(tr('recorder.error.notAllowed'));
         } else if (event.error === 'network' || event.error === 'audio-capture' || event.error === 'language-not-supported') {
           wantRecognitionRef.current = false;
           speechBlockedRef.current = true;
-          setLiveNotice(
-            'La transcripción en vivo no está disponible ahora. El audio se guardará igualmente.',
-          );
+          setLiveNotice(tr('recorder.error.unavailable'));
         }
       };
 
@@ -194,7 +190,7 @@ export function useRecorder() {
     setLiveNotice(null);
 
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-      setError('No se puede grabar audio aquí. Prueba con Chrome, Edge o Safari actualizado.');
+      setError(tr('recorder.error.unsupported'));
       return;
     }
 
@@ -207,13 +203,11 @@ export function useRecorder() {
     } catch (err) {
       const name = (err as DOMException)?.name;
       if (name === 'NotAllowedError' || name === 'SecurityError') {
-        setError(
-          'Permiso de micrófono denegado. Actívalo en los ajustes del sistema (o del navegador) para poder grabar.',
-        );
+        setError(tr('recorder.error.denied'));
       } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-        setError('No se encontró ningún micrófono disponible.');
+        setError(tr('recorder.error.notFound'));
       } else {
-        setError('No se pudo acceder al micrófono. Comprueba que está conectado y disponible.');
+        setError(tr('recorder.error.access'));
       }
       setStatusBoth('idle');
       return;
@@ -235,7 +229,7 @@ export function useRecorder() {
       } catch {
         stream.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
-        setError('Tu navegador no permite grabar audio.');
+        setError(tr('recorder.error.browser'));
         setStatusBoth('idle');
         return;
       }
@@ -259,7 +253,7 @@ export function useRecorder() {
       void finishRecording(blob);
     };
     recorder.onerror = () => {
-      setError('Hubo un problema durante la grabación.');
+      setError(tr('recorder.error.record'));
     };
 
     mediaRecorderRef.current = recorder;
@@ -267,7 +261,7 @@ export function useRecorder() {
       recorder.start(1000);
     } catch {
       cleanupAudio();
-      setError('No se pudo iniciar la grabación.');
+      setError(tr('recorder.error.start'));
       setStatusBoth('idle');
       return;
     }

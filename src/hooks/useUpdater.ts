@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isTauri } from '@tauri-apps/api/core';
 import type { Update } from '@tauri-apps/plugin-updater';
+import { tr } from '../lib/i18n';
 
 const AUTO_CHECK_KEY = 'mybitacora.updates.lastAutoCheck';
 const AUTO_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -48,11 +49,11 @@ export interface UpdaterController {
 }
 
 function describeCheckError(): string {
-  return 'No se pudo comprobar si hay actualizaciones. Revisa tu conexión e inténtalo de nuevo.';
+  return tr('updates.error.check');
 }
 
 function describeInstallError(): string {
-  return 'No se pudo descargar o instalar la actualización. Comprueba tu conexión e inténtalo de nuevo.';
+  return tr('updates.error.install');
 }
 
 function autoCheckIsDue(): boolean {

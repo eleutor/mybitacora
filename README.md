@@ -4,7 +4,7 @@
 
 Un rincón tranquilo para soltar el día. Al final de la jornada puedes escribir o grabar cómo te ha ido, ponerle una nota, rescatar **algo bueno del día** y guardar las **fotos** que lo representan. Todo se queda en tu equipo, sin cuentas, sin servidor y sin dinámicas que busquen que pases más tiempo en la app.
 
-Disponible como **aplicación web** y como **aplicación de escritorio instalable para Windows** (Tauri 2). La versión de escritorio usa el WebView2 que ya trae Windows, consume pocos recursos y comprueba si hay actualizaciones firmadas para avisarte con calma.
+Disponible como **aplicación web** y como **aplicación de escritorio instalable para Windows** (Tauri 2). La versión de escritorio usa el WebView2 que ya trae Windows, consume pocos recursos y comprueba si hay actualizaciones firmadas para avisarte con calma. La interfaz está disponible en **español y galego**, con una apariencia serena y sin ruido visual.
 
 **Descargar la app de escritorio:** [github.com/eleutor/mybitacora/releases/latest](https://github.com/eleutor/mybitacora/releases/latest) → archivo `Mi Bitácora_*_x64-setup.exe`. Es un instalador para tu usuario de Windows (no pide administrador); tus datos se quedan solo en tu equipo.
 
@@ -18,11 +18,26 @@ Disponible como **aplicación web** y como **aplicación de escritorio instalabl
 - **Diario**: todos los días guardados agrupados por mes, con búsqueda (notas, transcripciones, fotos, momentos buenos), filtros por valoración y acceso al detalle de cada día para editar o borrar.
 - **Calendario**: vista mensual con colores según la valoración, resumen breve de cada día, puntos para notas/audios/fotos, media y totales del mes. Pulsa cualquier día para abrirlo.
 - **Estadísticas**: sin prisas ni competiciones. Media de tus días, distribución de valoraciones, cómo has ido sintiendo los días (30 días / 90 días / año), días de la semana, cosas buenas rescatadas, fotos y tiempo hablado. Sin rachas ni notificaciones.
-- **Ajustes**: tema claro/oscuro/sistema, transcripción con IA opcional (clave de OpenAI), comprobar e instalar actualizaciones (en escritorio), exportar e importar copia de seguridad (incluye audios y fotos) y borrar todos los datos.
+- **Ajustes**: tema claro/oscuro/sistema, idioma español/galego, bloqueo de acceso con PIN o contraseña, transcripción con IA opcional (clave de OpenAI), comprobar e instalar actualizaciones (en escritorio), exportar e importar copia de seguridad (incluye audios y fotos) y borrar todos los datos.
+- **Apariencia zen**: paleta de papel y salvia, tipografía serif suave en los títulos, menos sombras, bordes finos y movimiento discreto. Pensada para acompañar sin estimular de más.
 
 ## Un recordatorio
 
 Mi Bitácora es una herramienta personal de reflexión y no sustituye la ayuda de un profesional de la salud mental. Si estás pasando por un momento difícil, hablar con alguien de confianza o con un profesional puede ayudarte.
+
+## Idioma (español / galego)
+
+En **Ajustes → Idioma** puedes cambiar toda la interfaz entre español y galego. El cambio es inmediato y se recuerda en este dispositivo: se traducen la navegación, los textos de Hoy, Diario, Calendario y Estadísticas, las valoraciones, las preguntas de «Algo bueno del día», los avisos y también las fechas y la transcripción (el dictado en vivo usa `gl-ES` y la transcripción con IA usa `gl` cuando eliges galego).
+
+## Bloqueo de acceso (PIN o contraseña)
+
+En **Ajustes → Bloqueo de acceso** puedes activar un **PIN de 4 a 8 dígitos** o una **contraseña de al menos 6 caracteres**:
+
+- Al abrir la aplicación (o al recargarla) aparece una pantalla de bloqueo antes de cargar tus datos; no se muestra nada del diario hasta introducir el PIN o la contraseña.
+- Mientras está desbloqueada, el botón del candado en la cabecera (y **Bloquear ahora** en Ajustes) vuelve a bloquearla al instante.
+- El PIN o la contraseña **no se guardan en claro**: se guarda solo un hash derivado con **PBKDF2-SHA256** (210 000 iteraciones y sal aleatoria) mediante Web Crypto.
+- Para cambiar o quitar el bloqueo hay que introducir el PIN o contraseña actual.
+- **Importante**: el bloqueo protege el acceso desde la app, pero **no cifra** los datos guardados en IndexedDB ni sustituye la contraseña de Windows/BitLocker. Si olvidas el PIN o la contraseña no hay recuperación desde la app (para más protección, usa la contraseña de tu cuenta de Windows y activa BitLocker).
 
 ## Aplicación de escritorio (Windows)
 
@@ -36,7 +51,7 @@ Mi Bitácora es una herramienta personal de reflexión y no sustituye la ayuda d
 - **Micrófono**: la ventana carga la app en un contexto seguro (`https://tauri.localhost`) para que funcionen la grabación y el almacenamiento persistente. La app solo concede permiso de micrófono al WebView; si Windows lo bloquea, verás un aviso y podrás activarlo en **Configuración → Privacidad y seguridad → Micrófono**.
 - **Red**: la app solo habla con su propio contenido empaquetado, con el endpoint de actualizaciones y, si tú lo activas con tu clave, con la API de OpenAI para transcribir. No hay analítica ni telemetría.
 - **Desinstalar** no borra automáticamente los datos locales. Si quieres eliminarlos, usa **Ajustes → Borrar todos mis datos** antes de desinstalar o borra la carpeta `%LOCALAPPDATA%\com.mybitacora.desktop`.
-- La separación por usuario es la del propio Windows: quien inicie sesión con tu cuenta de Windows puede abrir la app y ver tu bitácora. Para más protección, protege tu cuenta con contraseña/PIN y activa el cifrado de disco (BitLocker) en el equipo.
+- La separación por usuario es la del propio Windows: quien inicie sesión con tu cuenta de Windows puede abrir la app y ver tu bitácora. Para más protección, protege tu cuenta con contraseña/PIN, activa el cifrado de disco (BitLocker) y, si quieres una barrera adicional dentro de la app, activa el bloqueo con PIN o contraseña en Ajustes.
 
 > **Nota sobre Windows SmartScreen / Control de aplicaciones inteligente**: las firmas de actualización de Tauri no son una firma Authenticode de editor. Un instalador sin certificado de firma de código puede mostrar un aviso de SmartScreen o, en equipos con Control de aplicaciones inteligente (Smart App Control) activado, ser bloqueado. Para distribución pública conviene firmar el instalador con un certificado de firma de código.
 

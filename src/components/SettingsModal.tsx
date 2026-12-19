@@ -4,6 +4,23 @@ import { useModalBehavior } from '../hooks/useModalBehavior';
 import type { UpdaterController } from '../hooks/useUpdater';
 import { downloadBackup, importBackupFile } from '../lib/backup';
 import { clearAll } from '../lib/db';
+import {
+  formatNumber,
+  LANGUAGES,
+  setLanguage,
+  useI18n,
+  type TranslationKey,
+} from '../lib/i18n';
+import {
+  clearLock,
+  getLockConfig,
+  lockTypeLabelKey,
+  setLock,
+  validateLockSecret,
+  verifyLock,
+  type LockConfig,
+  type LockType,
+} from '../lib/lock';
 import { getApiKey, setApiKey, type ThemePreference } from '../lib/settings';
 import { Icon } from './Icons';
 
@@ -12,6 +29,8 @@ interface SettingsModalProps {
   themePref: ThemePreference;
   onThemeChange: (pref: ThemePreference) => void;
   updater: UpdaterController;
+  onLockNow?: () => void;
+  onLockStateChange: (enabled: boolean) => void;
 }
 
 interface Message {
@@ -19,27 +38,35 @@ interface Message {
   text: string;
 }
 
-const THEMES: { value: ThemePreference; label: string }[] = [
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Oscuro' },
-  { value: 'system', label: 'Sistema' },
+const THEMES: { value: ThemePreference; labelKey: TranslationKey }[] = [
+  { value: 'light', labelKey: 'theme.light' },
+  { value: 'dark', labelKey: 'theme.dark' },
+  { value: 'system', labelKey: 'theme.system' },
 ];
 
-function updateProgressText(updater: UpdaterController): string {
+const LOCK_TYPES: LockType[] = ['pin', 'password'];
+
+type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string;
+
+function updateProgressText(t: Translate, updater: UpdaterController): string {
   const { phase, progress } = updater;
   const downloaded = progress?.downloaded ?? 0;
   const total = progress?.total ?? null;
-  if (phase === 'installing') return 'Instalando la actualización…';
-  if (phase === 'restarting') return 'Reiniciando Mi Bitácora…';
+  if (phase === 'installing') return t('updates.progress.installing');
+  if (phase === 'restarting') return t('updates.progress.restarting');
   if (total && total > 0) {
-    return `Descargando actualización… ${Math.min(100, Math.round((downloaded / total) * 100))} %`;
+    return t('updates.progress.downloadingPct', {
+      percent: Math.min(100, Math.round((downloaded / total) * 100)),
+    });
   }
   return downloaded > 0
-    ? `Descargando actualización… ${(downloaded / (1024 * 1024)).toLocaleString('es-ES', {
-        maximumFractionDigits: 1,
-        minimumFractionDigits: 1,
-      })} MB`
-    : 'Descargando actualización…';
+    ? t('updates.progress.downloadingMb', {
+        mb: formatNumber(downloaded / (1024 * 1024), {
+          maximumFractionDigits: 1,
+          minimumFractionDigits: 1,
+        }),
+      })
+    : t('updates.progress.downloading');
 }
 
 export function SettingsModal({
@@ -47,7 +74,10 @@ export function SettingsModal({
   themePref,
   onThemeChange,
   updater,
+  onLockNow,
+  onLockStateChange,
 }: SettingsModalProps) {
+  const { t, lang } = useI18n();
   useModalBehavior(onClose);
   const { refresh } = useJournal();
   const desktop = updater.desktop;
@@ -67,13 +97,33 @@ export function SettingsModal({
   const [busy, setBusy] = useState<'export' | 'import' | 'clear' | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [lockConfig, setLockConfig] = useState<LockConfig | null>(() => getLockConfig());
+  const [lockType, setLockType] = useState<LockType>(() => getLockConfig()?.type ?? 'pin');
+  const [currentSecret, setCurrentSecret] = useState('');
+  const [newSecret, setNewSecret] = useState('');
+  const [confirmSecret, setConfirmSecret] = useState('');
+  const [lockMessage, setLockMessage] = useState<Message | null>(null);
+  const [lockBusy, setLockBusy] = useState(false);
+
+  const pair = desktop ? t('place.device') : t('place.browser');
+  const typeName = (type: LockType, capitalized = false) => t(lockTypeLabelKey(type, capitalized));
+  const lockInputProps = (type: LockType) => ({
+    type: 'password' as const,
+    inputMode: (type === 'pin' ? 'numeric' : 'text') as 'numeric' | 'text',
+    autoComplete: 'off' as const,
+    maxLength: type === 'pin' ? 8 : 128,
+    spellCheck: false,
+  });
+  const cleanSecret = (type: LockType, value: string) =>
+    type === 'pin' ? value.replace(/\D/g, '') : value;
+
   const saveKey = () => {
     setApiKey(apiKeyDraft);
     setMessage({
       kind: 'success',
       text: apiKeyDraft.trim()
-        ? `Clave guardada en ${desktop ? 'este equipo' : 'este navegador'}. Se usará para transcribir tus audios.`
-        : 'Clave eliminada. Ya no se usará transcripción con IA.',
+        ? t('settings.ai.saved', { place: pair })
+        : t('settings.ai.removed'),
     });
   };
 
@@ -82,9 +132,12 @@ export function SettingsModal({
     setMessage(null);
     try {
       await downloadBackup();
-      setMessage({ kind: 'success', text: 'Copia de seguridad descargada.' });
+      setMessage({ kind: 'success', text: t('settings.data.exported') });
     } catch (err) {
-      setMessage({ kind: 'error', text: `No se pudo exportar: ${(err as Error).message}` });
+      setMessage({
+        kind: 'error',
+        text: t('settings.data.exportError', { error: (err as Error).message }),
+      });
     } finally {
       setBusy(null);
     }
@@ -100,10 +153,17 @@ export function SettingsModal({
       setPendingImport(null);
       setMessage({
         kind: 'success',
-        text: `Copia importada: ${result.days} días, ${result.entries} entradas y ${result.photos} fotos.`,
+        text: t('settings.data.imported', {
+          days: result.days,
+          entries: result.entries,
+          photos: result.photos,
+        }),
       });
     } catch (err) {
-      setMessage({ kind: 'error', text: `No se pudo importar: ${(err as Error).message}` });
+      setMessage({
+        kind: 'error',
+        text: t('settings.data.importError', { error: (err as Error).message }),
+      });
     } finally {
       setBusy(null);
     }
@@ -118,14 +178,94 @@ export function SettingsModal({
       setConfirmClear(false);
       setMessage({
         kind: 'success',
-        text: desktop
-          ? 'Se han borrado todos los datos de este equipo.'
-          : 'Se han borrado todos los datos de este navegador.',
+        text: t(desktop ? 'settings.data.cleared.desktop' : 'settings.data.cleared.browser'),
       });
     } catch (err) {
-      setMessage({ kind: 'error', text: `No se pudo borrar: ${(err as Error).message}` });
+      setMessage({
+        kind: 'error',
+        text: t('settings.data.clearError', { error: (err as Error).message }),
+      });
     } finally {
       setBusy(null);
+    }
+  };
+
+  const changeLockType = (next: LockType) => {
+    setLockType(next);
+    setNewSecret('');
+    setConfirmSecret('');
+    setLockMessage(null);
+  };
+
+  const handleSaveLock = async () => {
+    if (lockBusy) return;
+    setLockMessage(null);
+    const validation = validateLockSecret(lockType, newSecret);
+    if (validation) {
+      setLockMessage({
+        kind: 'error',
+        text: t(
+          validation === 'pin'
+            ? 'settings.lock.errPinFormat'
+            : 'settings.lock.errPasswordShort',
+        ),
+      });
+      return;
+    }
+    if (newSecret !== confirmSecret) {
+      setLockMessage({ kind: 'error', text: t('settings.lock.errMismatch') });
+      return;
+    }
+    setLockBusy(true);
+    try {
+      if (lockConfig) {
+        const currentOk = await verifyLock(currentSecret);
+        if (!currentOk) {
+          setLockMessage({
+            kind: 'error',
+            text: t('settings.lock.errWrong', { type: typeName(lockConfig.type) }),
+          });
+          return;
+        }
+      }
+      await setLock(lockType, newSecret);
+      setLockConfig(getLockConfig());
+      onLockStateChange(true);
+      setCurrentSecret('');
+      setNewSecret('');
+      setConfirmSecret('');
+      setLockMessage({ kind: 'success', text: t('settings.lock.saved') });
+    } catch {
+      setLockMessage({ kind: 'error', text: t('settings.lock.errGeneric') });
+    } finally {
+      setLockBusy(false);
+    }
+  };
+
+  const handleRemoveLock = async () => {
+    if (lockBusy || !lockConfig) return;
+    setLockMessage(null);
+    setLockBusy(true);
+    try {
+      const currentOk = await verifyLock(currentSecret);
+      if (!currentOk) {
+        setLockMessage({
+          kind: 'error',
+          text: t('settings.lock.errWrong', { type: typeName(lockConfig.type) }),
+        });
+        return;
+      }
+      clearLock();
+      setLockConfig(null);
+      onLockStateChange(false);
+      setCurrentSecret('');
+      setNewSecret('');
+      setConfirmSecret('');
+      setLockMessage({ kind: 'success', text: t('settings.lock.disabled') });
+    } catch {
+      setLockMessage({ kind: 'error', text: t('settings.lock.errGeneric') });
+    } finally {
+      setLockBusy(false);
     }
   };
 
@@ -136,10 +276,20 @@ export function SettingsModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal-panel settings-modal" role="dialog" aria-modal="true" aria-label="Ajustes">
+      <div
+        className="modal-panel settings-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('settings.title')}
+      >
         <header className="settings-head">
-          <h2>Ajustes</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar">
+          <h2>{t('settings.title')}</h2>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            aria-label={t('common.close')}
+          >
             <Icon name="x" size={20} />
           </button>
         </header>
@@ -151,42 +301,149 @@ export function SettingsModal({
         )}
 
         <section className="settings-section">
-          <h3>Cuidado de ti</h3>
-          <p className="hint">
-            Mi Bitácora es un espacio personal para soltar el día y mirar atrás con calma. No es una
-            app para estar más tiempo en el móvil ni sustituye la ayuda de un profesional de la
-            salud mental. Si estás pasando por un momento difícil, hablar con alguien de confianza
-            o con un profesional puede ayudarte.
-          </p>
+          <h3>{t('settings.care.title')}</h3>
+          <p className="hint">{t('settings.care.text')}</p>
         </section>
 
         <section className="settings-section">
-          <h3>Apariencia</h3>
-          <div className="segmented" role="group" aria-label="Tema">
-            {THEMES.map((t) => (
+          <h3>{t('settings.appearance.title')}</h3>
+          <div className="segmented" role="group" aria-label={t('settings.appearance.themeAria')}>
+            {THEMES.map((item) => (
               <button
-                key={t.value}
+                key={item.value}
                 type="button"
-                className={`segmented-btn${themePref === t.value ? ' active' : ''}`}
-                aria-pressed={themePref === t.value}
-                onClick={() => onThemeChange(t.value)}
+                className={`segmented-btn${themePref === item.value ? ' active' : ''}`}
+                aria-pressed={themePref === item.value}
+                onClick={() => onThemeChange(item.value)}
               >
-                {t.label}
+                {t(item.labelKey)}
               </button>
             ))}
           </div>
         </section>
 
         <section className="settings-section">
-          <h3>Transcripción con IA (opcional)</h3>
-          <p className="hint">
-            El dictado en vivo usa el reconocimiento de voz del navegador cuando está disponible.
-            Si quieres transcripción automática cuando no lo esté (por ejemplo, en la app de
-            escritorio) o de más calidad, añade una clave de OpenAI: los audios se enviarán
-            directamente a la API de Whisper.
-          </p>
+          <h3>{t('settings.language.title')}</h3>
+          <div className="segmented" role="group" aria-label={t('settings.language.aria')}>
+            {LANGUAGES.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                className={`segmented-btn${lang === item.value ? ' active' : ''}`}
+                aria-pressed={lang === item.value}
+                onClick={() => setLanguage(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <p className="hint">{t('settings.language.hint')}</p>
+        </section>
+
+        <section className="settings-section">
+          <h3>{t('settings.lock.title')}</h3>
+          <p className="hint">{t('settings.lock.hint')}</p>
+          {lockConfig && (
+            <div className="lock-status-row">
+              <span className="lock-status">
+                <Icon name="lock" size={14} />
+                {t('settings.lock.active', { type: typeName(lockConfig.type) })}
+              </span>
+              {onLockNow && (
+                <button type="button" className="btn ghost small" onClick={onLockNow}>
+                  <Icon name="lock" size={14} />
+                  {t('settings.lock.lockNow')}
+                </button>
+              )}
+            </div>
+          )}
+          <div className="segmented" role="group" aria-label={t('settings.lock.typeAria')}>
+            {LOCK_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                className={`segmented-btn${lockType === type ? ' active' : ''}`}
+                aria-pressed={lockType === type}
+                onClick={() => changeLockType(type)}
+                disabled={lockBusy}
+              >
+                {t(type === 'pin' ? 'settings.lock.optionPin' : 'settings.lock.optionPassword')}
+              </button>
+            ))}
+          </div>
+          {lockConfig && (
+            <>
+              <label className="field-label" htmlFor="lock-current">
+                {t('settings.lock.currentField', { type: typeName(lockConfig.type) })}
+              </label>
+              <input
+                id="lock-current"
+                className="input"
+                {...lockInputProps(lockConfig.type)}
+                value={currentSecret}
+                onChange={(e) =>
+                  setCurrentSecret(cleanSecret(lockConfig.type, e.target.value))
+                }
+              />
+            </>
+          )}
+          <label className="field-label" htmlFor="lock-new">
+            {t(lockType === 'pin' ? 'settings.lock.pinField' : 'settings.lock.passwordField')}
+          </label>
+          <input
+            id="lock-new"
+            className="input"
+            {...lockInputProps(lockType)}
+            value={newSecret}
+            onChange={(e) => setNewSecret(cleanSecret(lockType, e.target.value))}
+          />
+          <label className="field-label" htmlFor="lock-confirm">
+            {t('settings.lock.confirmField', { type: typeName(lockType) })}
+          </label>
+          <input
+            id="lock-confirm"
+            className="input"
+            {...lockInputProps(lockType)}
+            value={confirmSecret}
+            onChange={(e) => setConfirmSecret(cleanSecret(lockType, e.target.value))}
+          />
+          <div className="settings-actions">
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => void handleSaveLock()}
+              disabled={lockBusy || !newSecret || !confirmSecret}
+            >
+              <Icon name="lock" size={15} />
+              {lockConfig ? t('settings.lock.save') : t('settings.lock.activate')}
+            </button>
+            {lockConfig && (
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => void handleRemoveLock()}
+                disabled={lockBusy || !currentSecret}
+              >
+                {t('settings.lock.remove')}
+              </button>
+            )}
+          </div>
+          {lockMessage && (
+            <p
+              className={`notice ${lockMessage.kind === 'success' ? 'success' : 'error'}`}
+              role="status"
+            >
+              {lockMessage.text}
+            </p>
+          )}
+          <p className="hint">{t('settings.lock.important')}</p>
+        </section>
+
+        <section className="settings-section">
+          <h3>{t('settings.ai.title')}</h3>
+          <p className="hint">{t('settings.ai.hint')}</p>
           <label className="field-label" htmlFor="openai-key">
-            Clave API de OpenAI
+            {t('settings.ai.keyLabel')}
           </label>
           <div className="inline-field">
             <input
@@ -204,24 +461,19 @@ export function SettingsModal({
               className="btn ghost small"
               onClick={() => setShowKey((v) => !v)}
             >
-              {showKey ? 'Ocultar' : 'Ver'}
+              {showKey ? t('settings.ai.hide') : t('settings.ai.show')}
             </button>
             <button type="button" className="btn primary small" onClick={saveKey}>
-              Guardar
+              {t('settings.ai.save')}
             </button>
           </div>
-          <p className="hint">
-            La clave se guarda solo en {desktop ? 'este equipo' : 'este navegador'}. También puedes
-            usar el dictado del navegador (si está disponible) y corregir la transcripción a mano.
-          </p>
+          <p className="hint">{t('settings.ai.keyHint', { place: pair })}</p>
         </section>
 
         <section className="settings-section">
-          <h3>Tus datos</h3>
+          <h3>{t('settings.data.title')}</h3>
           <p className="hint">
-            {desktop
-              ? 'Todo se guarda solo en este equipo, dentro del almacenamiento local de la aplicación (IndexedDB): notas, audios y fotos. Exporta una copia para no perderlo o para pasarlo a otro dispositivo.'
-              : 'Todo se guarda en este navegador (IndexedDB): notas, audios y fotos. Exporta una copia para no perderlo o para pasarlo a otro dispositivo.'}
+            {t(desktop ? 'settings.data.hint.desktop' : 'settings.data.hint.browser')}
           </p>
           <div className="settings-actions">
             <button
@@ -231,7 +483,7 @@ export function SettingsModal({
               disabled={busy !== null}
             >
               <Icon name="download" size={16} />
-              {busy === 'export' ? 'Exportando…' : 'Exportar copia'}
+              {busy === 'export' ? t('settings.data.exporting') : t('settings.data.export')}
             </button>
             <button
               type="button"
@@ -240,7 +492,7 @@ export function SettingsModal({
               disabled={busy !== null}
             >
               <Icon name="upload" size={16} />
-              Importar copia
+              {t('settings.data.import')}
             </button>
             <input
               ref={fileInputRef}
@@ -259,10 +511,7 @@ export function SettingsModal({
           </div>
           {pendingImport && (
             <div className="confirm-bar standalone">
-              <span>
-                Importar «{pendingImport.name}» sustituirá todos tus datos actuales por los del
-                archivo.
-              </span>
+              <span>{t('settings.data.importConfirm', { name: pendingImport.name })}</span>
               <div className="confirm-actions">
                 <button
                   type="button"
@@ -270,7 +519,7 @@ export function SettingsModal({
                   onClick={() => setPendingImport(null)}
                   disabled={busy !== null}
                 >
-                  Cancelar
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="button"
@@ -278,7 +527,7 @@ export function SettingsModal({
                   onClick={() => void handleImport()}
                   disabled={busy !== null}
                 >
-                  {busy === 'import' ? 'Importando…' : 'Sustituir mis datos'}
+                  {busy === 'import' ? t('settings.data.importing') : t('settings.data.replace')}
                 </button>
               </div>
             </div>
@@ -286,13 +535,11 @@ export function SettingsModal({
         </section>
 
         <section className="settings-section">
-          <h3>Aplicación y actualizaciones</h3>
+          <h3>{t('settings.updates.title')}</h3>
           {updater.desktop ? (
             <>
               <p className="hint">
-                Versión {updater.currentVersion}. Las actualizaciones se descargan desde el canal
-                oficial y se verifican con firma digital antes de instalarse. Solo se comprueba al
-                abrir la app (una vez al día) o cuando tú lo pidas.
+                {t('settings.updates.hint.desktop', { version: updater.currentVersion })}
               </p>
               <div className="updater-row">
                 <button
@@ -302,11 +549,13 @@ export function SettingsModal({
                   disabled={updater.busy}
                 >
                   <Icon name="refresh" size={15} />
-                  {updater.phase === 'checking' ? 'Comprobando…' : 'Comprobar actualizaciones'}
+                  {updater.phase === 'checking'
+                    ? t('settings.updates.checking')
+                    : t('settings.updates.check')}
                 </button>
                 {updater.phase === 'up-to-date' && !updater.error && (
                   <span className="updater-status success">
-                    <Icon name="check" size={14} /> Estás al día
+                    <Icon name="check" size={14} /> {t('settings.updates.upToDate')}
                   </span>
                 )}
               </div>
@@ -318,9 +567,11 @@ export function SettingsModal({
               {updater.updateInfo && (
                 <div className="update-card">
                   <div className="update-card-head">
-                    <strong>Versión {updater.updateInfo.version} disponible</strong>
+                    <strong>
+                      {t('settings.updates.newVersion', { version: updater.updateInfo.version })}
+                    </strong>
                     {!updateBusy && !updater.dismissed && (
-                      <span className="badge accent">Nueva</span>
+                      <span className="badge accent">{t('settings.updates.newBadge')}</span>
                     )}
                   </div>
                   {updater.updateInfo.notes && (
@@ -333,11 +584,11 @@ export function SettingsModal({
                   )}
                   {updateBusy ? (
                     <div className="update-card-progress">
-                      <span>{updateProgressText(updater)}</span>
+                      <span>{updateProgressText(t, updater)}</span>
                       <div
                         className={`update-progress${updatePercent == null ? ' indeterminate' : ''}`}
                         role="progressbar"
-                        aria-label="Progreso de la actualización"
+                        aria-label={t('settings.updates.progressAria')}
                         aria-valuemin={0}
                         aria-valuemax={100}
                         aria-valuenow={updatePercent ?? undefined}
@@ -347,7 +598,7 @@ export function SettingsModal({
                           style={{ width: `${updatePercent ?? 100}%` }}
                         />
                       </div>
-                      <span className="hint">No cierres la aplicación.</span>
+                      <span className="hint">{t('settings.updates.dontClose')}</span>
                     </div>
                   ) : (
                     <div className="updater-row">
@@ -362,12 +613,10 @@ export function SettingsModal({
                           size={15}
                         />
                         {updater.error?.context === 'install'
-                          ? 'Reintentar instalación'
-                          : 'Instalar y reiniciar'}
+                          ? t('settings.updates.retryInstall')
+                          : t('settings.updates.install')}
                       </button>
-                      <span className="hint">
-                        Al instalarla, Mi Bitácora se reinicia. Tus datos no se tocan.
-                      </span>
+                      <span className="hint">{t('settings.updates.installHint')}</span>
                     </div>
                   )}
                 </div>
@@ -375,17 +624,16 @@ export function SettingsModal({
             </>
           ) : (
             <p className="hint">
-              Versión web {updater.currentVersion}. Las actualizaciones automáticas con aviso están
-              disponibles en la aplicación de escritorio.
+              {t('settings.updates.hint.web', { version: updater.currentVersion })}
             </p>
           )}
         </section>
 
         <section className="settings-section danger-zone">
-          <h3>Zona peligrosa</h3>
+          <h3>{t('settings.danger.title')}</h3>
           {confirmClear ? (
             <div className="confirm-bar standalone">
-              <span>¿Borrar definitivamente todos los días, notas y audios? No se puede deshacer.</span>
+              <span>{t('settings.danger.confirm')}</span>
               <div className="confirm-actions">
                 <button
                   type="button"
@@ -393,7 +641,7 @@ export function SettingsModal({
                   onClick={() => setConfirmClear(false)}
                   disabled={busy !== null}
                 >
-                  Cancelar
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="button"
@@ -402,7 +650,7 @@ export function SettingsModal({
                   disabled={busy !== null}
                 >
                   <Icon name="trash" size={14} />
-                  {busy === 'clear' ? 'Borrando…' : 'Borrar todo'}
+                  {busy === 'clear' ? t('settings.danger.clearing') : t('settings.danger.clear')}
                 </button>
               </div>
             </div>
@@ -416,7 +664,7 @@ export function SettingsModal({
               }}
             >
               <Icon name="trash" size={16} />
-              Borrar todos mis datos
+              {t('settings.danger.button')}
             </button>
           )}
         </section>

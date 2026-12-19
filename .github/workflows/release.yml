@@ -77,6 +77,14 @@ jobs:
             Descarga el archivo `Mi Bitácora_*_x64-setup.exe` y ejecútalo. La aplicación instalada comprobará las actualizaciones firmadas y avisará cuando haya una nueva versión.
 
             Tus datos se quedan en tu equipo. Antes de actualizar o desinstalar, exporta una copia desde Ajustes.
+
+            ---
+
+            Aplicación de escritorio de Mi Bitácora para Windows (instalación por usuario, sen administrador).
+
+            Descarga o ficheiro `Mi Bitácora_*_x64-setup.exe` e execútao. A aplicación instalada comprobará as actualizacións asinadas e avisará cando haxa unha nova versión.
+
+            Os teus datos quedan no teu equipo. Antes de actualizar ou desinstalar, exporta unha copia desde Axustes.
           releaseDraft: true
           prerelease: false
           releaseCommitish: ${{ github.sha }}

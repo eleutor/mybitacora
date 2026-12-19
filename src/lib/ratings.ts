@@ -1,3 +1,5 @@
+import { getLanguage, translate, type TranslationKey } from './i18n';
+
 export interface RatingInfo {
   value: number;
   label: string;
@@ -5,17 +7,32 @@ export interface RatingInfo {
   emoji: string;
 }
 
-export const RATINGS: RatingInfo[] = [
-  { value: 1, label: 'Día muy difícil', short: 'Muy difícil', emoji: '😞' },
-  { value: 2, label: 'Día difícil', short: 'Difícil', emoji: '😕' },
-  { value: 3, label: 'Día normal', short: 'Normal', emoji: '😐' },
-  { value: 4, label: 'Buen día', short: 'Bueno', emoji: '🙂' },
-  { value: 5, label: 'Gran día', short: 'Genial', emoji: '😄' },
+const RATING_DEFS: {
+  value: number;
+  labelKey: TranslationKey;
+  shortKey: TranslationKey;
+  emoji: string;
+}[] = [
+  { value: 1, labelKey: 'rating.1.label', shortKey: 'rating.1.short', emoji: '😞' },
+  { value: 2, labelKey: 'rating.2.label', shortKey: 'rating.2.short', emoji: '😕' },
+  { value: 3, labelKey: 'rating.3.label', shortKey: 'rating.3.short', emoji: '😐' },
+  { value: 4, labelKey: 'rating.4.label', shortKey: 'rating.4.short', emoji: '🙂' },
+  { value: 5, labelKey: 'rating.5.label', shortKey: 'rating.5.short', emoji: '😄' },
 ];
+
+export function getRatings(): RatingInfo[] {
+  const lang = getLanguage();
+  return RATING_DEFS.map((r) => ({
+    value: r.value,
+    label: translate(lang, r.labelKey),
+    short: translate(lang, r.shortKey),
+    emoji: r.emoji,
+  }));
+}
 
 export function ratingInfo(value: number | null | undefined): RatingInfo | null {
   if (!value) return null;
-  return RATINGS.find((r) => r.value === value) ?? null;
+  return getRatings().find((r) => r.value === value) ?? null;
 }
 
 export function ratingClass(value: number | null | undefined): string {

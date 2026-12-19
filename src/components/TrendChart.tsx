@@ -1,4 +1,5 @@
 import { addDays, fromDateKey } from '../lib/dates';
+import { locale, useI18n } from '../lib/i18n';
 import { ratingInfo } from '../lib/ratings';
 import type { TrendPoint } from '../lib/stats';
 
@@ -19,11 +20,12 @@ const EMOJI_BY_RATING: Record<number, string> = { 1: '😞', 2: '😕', 3: '😐
 function tickLabel(key: string): string {
   const d = fromDateKey(key);
   const day = d.getDate();
-  const month = new Intl.DateTimeFormat('es-ES', { month: 'short' }).format(d).replace('.', '');
+  const month = new Intl.DateTimeFormat(locale(), { month: 'short' }).format(d).replace('.', '');
   return `${day} ${month}`;
 }
 
 export function TrendChart({ points, rangeDays, endKey }: TrendChartProps) {
+  const { t } = useI18n();
   const xOf = (x: number) => PAD.left + x * PLOT_W;
   const yOf = (rating: number) => PAD.top + ((5 - rating) / 4) * PLOT_H;
 
@@ -44,10 +46,10 @@ export function TrendChart({ points, rangeDays, endKey }: TrendChartProps) {
 
   return (
     <div className="trend-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Evolución de la valoración del día">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('stats.trend.aria')}>
         <defs>
           <linearGradient id="trend-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: 'var(--accent)', stopOpacity: 0.32 }} />
+            <stop offset="0%" style={{ stopColor: 'var(--accent)', stopOpacity: 0.25 }} />
             <stop offset="100%" style={{ stopColor: 'var(--accent)', stopOpacity: 0.02 }} />
           </linearGradient>
         </defs>
@@ -82,7 +84,7 @@ export function TrendChart({ points, rangeDays, endKey }: TrendChartProps) {
               textAnchor="end"
               className="trend-avg-label"
             >
-              media {avg.toFixed(1)}
+              {t('stats.trend.avgLabel', { avg: avg.toFixed(1) })}
             </text>
           </g>
         )}
@@ -107,21 +109,19 @@ export function TrendChart({ points, rangeDays, endKey }: TrendChartProps) {
           );
         })}
 
-        {ticks.map((t, i) => (
+        {ticks.map((tick, i) => (
           <text
-            key={t.key}
-            x={t.x}
+            key={tick.key}
+            x={tick.x}
             y={H - 10}
             textAnchor={i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'}
             className="trend-tick"
           >
-            {t.label}
+            {tick.label}
           </text>
         ))}
       </svg>
-      {points.length === 0 && (
-        <p className="trend-empty">No hay días valorados en este periodo.</p>
-      )}
+      {points.length === 0 && <p className="trend-empty">{t('stats.trend.empty')}</p>}
     </div>
   );
 }

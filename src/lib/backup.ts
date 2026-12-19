@@ -7,12 +7,13 @@ import type {
   PhotoRecord,
 } from '../types';
 import * as db from './db';
+import { tr } from './i18n';
 
 function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(reader.error ?? new Error('No se pudo leer el archivo'));
+    reader.onerror = () => reject(reader.error ?? new Error(tr('backup.readError')));
     reader.readAsDataURL(blob);
   });
 }
@@ -85,11 +86,11 @@ export async function importBackupFile(
   try {
     parsed = JSON.parse(text);
   } catch {
-    throw new Error('El archivo no es un JSON válido.');
+    throw new Error(tr('backup.invalidJson'));
   }
   const data = parsed as Partial<BackupFile>;
   if (!data || data.app !== 'mybitacora' || !Array.isArray(data.days) || !Array.isArray(data.entries)) {
-    throw new Error('El archivo no es una copia de seguridad de Mi Bitácora.');
+    throw new Error(tr('backup.invalidBackup'));
   }
   const days: DayRecord[] = data.days.map((d) => ({
     date: String(d.date),

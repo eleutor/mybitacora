@@ -8,8 +8,9 @@ import {
   weekdayLong,
   weekdayShort,
 } from '../lib/dates';
+import { locale, useI18n } from '../lib/i18n';
 import { getDaySummary, isDayEmpty } from '../lib/journal';
-import { RATINGS, ratingClass, ratingInfo } from '../lib/ratings';
+import { getRatings, ratingClass, ratingInfo } from '../lib/ratings';
 import { computeMonthStats } from '../lib/stats';
 import { DayModal } from '../components/DayModal';
 import { Icon } from '../components/Icons';
@@ -19,11 +20,13 @@ interface CalendarViewProps {
 }
 
 export function CalendarView({ onOpenSettings }: CalendarViewProps) {
+  const { t } = useI18n();
   const { days, entriesByDate, photosByDate } = useJournal();
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
   const [selected, setSelected] = useState<string | null>(null);
   const today = todayKey();
+  const ratings = getRatings();
 
   const weeks = useMemo(() => getMonthGrid(cursor.year, cursor.month), [cursor]);
   const monthStats = useMemo(
@@ -50,10 +53,10 @@ export function CalendarView({ onOpenSettings }: CalendarViewProps) {
     <div className="view">
       <header className="view-head">
         <div>
-          <p className="eyebrow">De un vistazo</p>
-          <h1>Calendario</h1>
+          <p className="eyebrow">{t('calendar.eyebrow')}</p>
+          <h1>{t('calendar.title')}</h1>
         </div>
-        <span className="muted small-text">Pulsa un día para abrirlo</span>
+        <span className="muted small-text">{t('calendar.tapHint')}</span>
       </header>
 
       <section className="card calendar-card">
@@ -63,7 +66,7 @@ export function CalendarView({ onOpenSettings }: CalendarViewProps) {
               type="button"
               className="icon-btn"
               onClick={() => move(-1)}
-              aria-label="Mes anterior"
+              aria-label={t('calendar.prevMonth')}
             >
               <Icon name="chevronLeft" size={20} />
             </button>
@@ -72,42 +75,44 @@ export function CalendarView({ onOpenSettings }: CalendarViewProps) {
           <div className="calendar-nav-right">
             {!isCurrentMonth && (
               <button type="button" className="btn ghost small" onClick={goToday}>
-                Hoy
+                {t('calendar.today')}
               </button>
             )}
             <button
               type="button"
               className="icon-btn"
               onClick={() => move(1)}
-              aria-label="Mes siguiente"
+              aria-label={t('calendar.nextMonth')}
             >
               <Icon name="chevronRight" size={20} />
             </button>
           </div>
         </div>
 
-        <div className="month-stats" aria-label="Resumen del mes">
+        <div className="month-stats" aria-label={t('calendar.monthAria')}>
           <div className="month-stat">
             <span className="month-stat-value">
               {monthStats.average != null ? `${avgInfo?.emoji ?? ''} ${monthStats.average.toFixed(1)}` : '—'}
             </span>
-            <span className="month-stat-label">Media del mes</span>
+            <span className="month-stat-label">{t('calendar.avg')}</span>
           </div>
           <div className="month-stat">
             <span className="month-stat-value">{monthStats.rated}</span>
             <span className="month-stat-label">
-              {monthStats.rated === 1 ? 'día valorado' : 'días valorados'}
+              {monthStats.rated === 1 ? t('calendar.ratedOne') : t('calendar.ratedOther')}
             </span>
           </div>
           <div className="month-stat">
             <span className="month-stat-value">{monthStats.entries}</span>
             <span className="month-stat-label">
-              {monthStats.entries === 1 ? 'entrada' : 'entradas'}
+              {monthStats.entries === 1 ? t('calendar.entriesOne') : t('calendar.entriesOther')}
             </span>
           </div>
           <div className="month-stat">
             <span className="month-stat-value">{monthStats.audios}</span>
-            <span className="month-stat-label">{monthStats.audios === 1 ? 'audio' : 'audios'}</span>
+            <span className="month-stat-label">
+              {monthStats.audios === 1 ? t('calendar.audiosOne') : t('calendar.audiosOther')}
+            </span>
           </div>
         </div>
 
@@ -132,14 +137,20 @@ export function CalendarView({ onOpenSettings }: CalendarViewProps) {
             const hasEntries = list.length > 0;
             const active = !isDayEmpty(day, list, photoList.length);
             const tooltip = [
-              new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(
-                fromDateKey(cell.key),
-              ),
-              info ? info.label : 'Sin valorar',
+              new Intl.DateTimeFormat(locale(), {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+              }).format(fromDateKey(cell.key)),
+              info ? info.label : t('calendar.unrated'),
               fullSummary,
-              goodThing && goodThing !== fullSummary ? `Algo bueno: ${goodThing}` : '',
+              goodThing && goodThing !== fullSummary
+                ? t('calendar.goodPrefix', { text: goodThing })
+                : '',
               photoList.length > 0
-                ? `${photoList.length} ${photoList.length === 1 ? 'foto' : 'fotos'}`
+                ? photoList.length === 1
+                  ? t('calendar.photoOne')
+                  : `${photoList.length} ${t('calendar.photoOther')}`
                 : '',
             ]
               .filter(Boolean)
@@ -180,8 +191,8 @@ export function CalendarView({ onOpenSettings }: CalendarViewProps) {
           })}
         </div>
 
-        <div className="calendar-legend" aria-label="Leyenda de colores">
-          {RATINGS.map((r) => (
+        <div className="calendar-legend" aria-label={t('calendar.legendAria')}>
+          {ratings.map((r) => (
             <span key={r.value} className="legend-item">
               <span className={`legend-swatch ${ratingClass(r.value)}`} />
               {r.emoji} {r.short}
@@ -189,9 +200,9 @@ export function CalendarView({ onOpenSettings }: CalendarViewProps) {
           ))}
           <span className="legend-item">
             <span className="legend-swatch rating-none" />
-            Sin valorar
+            {t('calendar.unrated')}
           </span>
-          <span className="legend-note">Los puntos indican notas, audios y fotos.</span>
+          <span className="legend-note">{t('calendar.legendNote')}</span>
         </div>
       </section>
 

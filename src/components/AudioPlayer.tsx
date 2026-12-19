@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getAudio } from '../lib/db';
 import { formatDuration } from '../lib/dates';
+import { useI18n } from '../lib/i18n';
 import { Icon } from './Icons';
 
 interface AudioPlayerProps {
@@ -9,6 +10,7 @@ interface AudioPlayerProps {
 }
 
 export function AudioPlayer({ audioId, duration }: AudioPlayerProps) {
+  const { t } = useI18n();
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -66,7 +68,7 @@ export function AudioPlayer({ audioId, duration }: AudioPlayerProps) {
   };
 
   if (failed) {
-    return <div className="audio-player error">Audio no disponible</div>;
+    return <div className="audio-player error">{t('audio.unavailable')}</div>;
   }
 
   const usableTotal = total > 0 ? total : Math.max(1, duration ?? 1);
@@ -79,7 +81,7 @@ export function AudioPlayer({ audioId, duration }: AudioPlayerProps) {
         className="audio-play-btn"
         onClick={toggle}
         disabled={!url}
-        aria-label={playing ? 'Pausar audio' : 'Reproducir audio'}
+        aria-label={playing ? t('audio.pause') : t('audio.play')}
       >
         <Icon name={playing ? 'pause' : 'play'} size={18} />
       </button>
@@ -92,7 +94,7 @@ export function AudioPlayer({ audioId, duration }: AudioPlayerProps) {
           step={0.1}
           value={Math.min(current, usableTotal)}
           onChange={(e) => seek(Number(e.target.value))}
-          aria-label="Posición del audio"
+          aria-label={t('audio.position')}
           style={{ ['--progress' as string]: `${progress}%` }}
         />
         <div className="audio-times">

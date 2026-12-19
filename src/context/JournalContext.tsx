@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { AudioRecord, DayRecord, EntryRecord, PhotoRecord } from '../types';
 import * as db from '../lib/db';
+import { tr } from '../lib/i18n';
 import { prepareImage } from '../lib/images';
 
 export interface AddPhotosResult {
@@ -232,7 +233,7 @@ export function JournalProvider({ children }: { children: ReactNode }) {
         return {
           added,
           skipped,
-          error: `No se ${added === 1 ? 'pudo guardar una foto' : 'pudieron guardar todas las fotos'}. Puede que no quede espacio suficiente en el navegador.`,
+          error: tr(added === 1 ? 'photos.saveOneError' : 'photos.saveManyError'),
         };
       }
     }

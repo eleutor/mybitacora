@@ -1,4 +1,5 @@
-import { RATINGS, ratingClass } from '../lib/ratings';
+import { useI18n } from '../lib/i18n';
+import { getRatings, ratingClass } from '../lib/ratings';
 
 interface RatingPickerProps {
   value: number | null;
@@ -7,9 +8,16 @@ interface RatingPickerProps {
 }
 
 export function RatingPicker({ value, onChange, compact = false }: RatingPickerProps) {
+  const { t } = useI18n();
+  const ratings = getRatings();
+
   return (
-    <div className={`rating-picker${compact ? ' compact' : ''}`} role="group" aria-label="Valoración del día">
-      {RATINGS.map((r) => {
+    <div
+      className={`rating-picker${compact ? ' compact' : ''}`}
+      role="group"
+      aria-label={t('rating.picker.aria')}
+    >
+      {ratings.map((r) => {
         const active = value === r.value;
         return (
           <button
@@ -17,7 +25,7 @@ export function RatingPicker({ value, onChange, compact = false }: RatingPickerP
             type="button"
             className={`rating-btn ${ratingClass(r.value)}${active ? ' active' : ''}`}
             aria-pressed={active}
-            title={active ? 'Pulsa de nuevo para quitar la valoración' : r.label}
+            title={active ? t('rating.picker.removeTitle') : r.label}
             onClick={() => onChange(active ? null : r.value)}
           >
             <span className="rating-emoji" aria-hidden="true">

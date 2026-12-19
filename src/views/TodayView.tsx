@@ -1,35 +1,21 @@
 import { DayEditor } from '../components/DayEditor';
 import { todayKey } from '../lib/dates';
+import { useI18n } from '../lib/i18n';
 
 interface TodayViewProps {
   onOpenSettings?: () => void;
 }
 
-function greetingFor(hour: number): { icon: string; title: string; text: string } {
-  if (hour >= 20 || hour < 6) {
-    return {
-      icon: '🌙',
-      title: 'Buenas noches',
-      text: 'El día llega a su fin. Este es tu momento para soltarlo con calma, sin prisa.',
-    };
-  }
-  if (hour < 12) {
-    return {
-      icon: '🌅',
-      title: 'Buenos días',
-      text: 'Empieza con calma. Aquí puedes dejar lo que sientes o rescatar algo bueno de ayer.',
-    };
-  }
-  return {
-    icon: '🌤️',
-    title: 'Buenas tardes',
-    text: 'Tómate un respiro. Este es tu rincón para poner en palabras cómo va el día.',
-  };
-}
-
 export function TodayView({ onOpenSettings }: TodayViewProps) {
+  const { t } = useI18n();
   const today = todayKey();
-  const greeting = greetingFor(new Date().getHours());
+  const hour = new Date().getHours();
+  const greeting =
+    hour >= 20 || hour < 6
+      ? { icon: '🌙', title: t('today.night.title'), text: t('today.night.text') }
+      : hour < 12
+        ? { icon: '🌅', title: t('today.morning.title'), text: t('today.morning.text') }
+        : { icon: '🌤️', title: t('today.afternoon.title'), text: t('today.afternoon.text') };
 
   return (
     <div className="view">
@@ -38,7 +24,7 @@ export function TodayView({ onOpenSettings }: TodayViewProps) {
           {greeting.icon}
         </span>
         <div>
-          <p className="eyebrow">Tu rincón de hoy</p>
+          <p className="eyebrow">{t('today.eyebrow')}</p>
           <h1>{greeting.title}</h1>
           <p className="today-hero-text">{greeting.text}</p>
         </div>

@@ -4,6 +4,7 @@ import { useJournal } from '../context/JournalContext';
 import { formatDuration } from '../lib/dates';
 import { useRecorder, type RecordingResult } from '../hooks/useRecorder';
 import { getApiKey } from '../lib/settings';
+import { languageName, useI18n } from '../lib/i18n';
 import { Icon } from './Icons';
 
 interface ComposerProps {
@@ -14,6 +15,7 @@ interface ComposerProps {
 type Tab = 'write' | 'speak';
 
 export function Composer({ date, onOpenSettings }: ComposerProps) {
+  const { t, lang } = useI18n();
   const { addTextEntry, addAudioEntry } = useJournal();
   const recorder = useRecorder();
   const desktop = isTauri();
@@ -59,7 +61,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
       if (flashTimer.current != null) window.clearTimeout(flashTimer.current);
       flashTimer.current = window.setTimeout(() => setFlash(false), 1800);
     } catch {
-      setLocalError('No se pudo guardar la nota. Inténtalo de nuevo.');
+      setLocalError(t('composer.saveError'));
     } finally {
       setSavingText(false);
     }
@@ -110,17 +112,26 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
       if (flashTimer.current != null) window.clearTimeout(flashTimer.current);
       flashTimer.current = window.setTimeout(() => setFlash(false), 1800);
     } catch {
-      setLocalError('No se pudo guardar el audio. Inténtalo de nuevo.');
+      setLocalError(t('composer.saveAudioError'));
     } finally {
       setSavingAudio(false);
     }
   };
 
   const error = localError ?? recorder.error;
+  const micHint =
+    t('composer.micHint.base', { language: languageName(lang) }) +
+    (recorder.speechSupported
+      ? hasApiKey
+        ? t('composer.micHint.liveWithKey')
+        : t('composer.micHint.liveNoKey')
+      : desktop
+        ? t('composer.micHint.desktop')
+        : t('composer.micHint.noSpeech'));
 
   return (
-    <section className="composer card" aria-label="Nueva entrada">
-      <div className="composer-tabs" role="tablist" aria-label="Tipo de entrada">
+    <section className="composer card" aria-label={t('composer.aria')}>
+      <div className="composer-tabs" role="tablist" aria-label={t('composer.tabsAria')}>
         <button
           type="button"
           role="tab"
@@ -130,7 +141,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
           disabled={busy}
         >
           <Icon name="pencil" size={17} />
-          Escribir
+          {t('composer.write')}
         </button>
         <button
           type="button"
@@ -141,11 +152,11 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
           disabled={busy}
         >
           <Icon name="mic" size={17} />
-          Hablar
+          {t('composer.speak')}
         </button>
         {flash && (
           <span className="composer-flash" role="status">
-            <Icon name="check" size={15} /> Guardado
+            <Icon name="check" size={15} /> {t('composer.saved')}
           </span>
         )}
       </div>
@@ -154,7 +165,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
         <div className="composer-panel" role="tabpanel">
           <textarea
             className="textarea composer-textarea"
-            placeholder="¿Qué ha pasado hoy? ¿Cómo te has sentido? Escribe sin filtro…"
+            placeholder={t('composer.placeholder')}
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -166,7 +177,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
             }}
           />
           <div className="composer-actions">
-            <span className="hint">Ctrl + Enter para guardar</span>
+            <span className="hint">{t('composer.ctrlEnter')}</span>
             <button
               type="button"
               className="btn primary"
@@ -174,7 +185,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
               disabled={!text.trim() || savingText}
             >
               <Icon name="plus" size={17} />
-              {savingText ? 'Guardando…' : 'Guardar'}
+              {savingText ? t('composer.saving') : t('composer.save')}
             </button>
           </div>
         </div>
@@ -184,7 +195,8 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
             <div className="review-card">
               <div className="review-head">
                 <span className="badge success">
-                  <Icon name="check" size={14} /> Audio listo · {formatDuration(review.duration)}
+                  <Icon name="check" size={14} />{' '}
+                  {t('composer.audioReady', { duration: formatDuration(review.duration) })}
                 </span>
               </div>
               {reviewUrl && (
@@ -192,14 +204,15 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
               )}
               {review.warning && <p className="notice warn">{review.warning}</p>}
               <label className="field-label" htmlFor="transcript-review">
-                Transcripción <span className="muted">(puedes editarla antes de guardar)</span>
+                {t('composer.transcriptLabel')}{' '}
+                <span className="muted">{t('composer.transcriptEditable')}</span>
               </label>
               <textarea
                 id="transcript-review"
                 className="textarea"
                 rows={4}
                 value={transcriptDraft}
-                placeholder="Escribe aquí lo que has dicho…"
+                placeholder={t('composer.transcriptPlaceholder')}
                 onChange={(e) => setTranscriptDraft(e.target.value)}
               />
               <div className="composer-actions">
@@ -209,7 +222,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
                   onClick={discardReview}
                   disabled={savingAudio}
                 >
-                  Descartar
+                  {t('composer.discard')}
                 </button>
                 <button
                   type="button"
@@ -218,7 +231,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
                   disabled={savingAudio}
                 >
                   <Icon name="check" size={17} />
-                  {savingAudio ? 'Guardando…' : 'Guardar audio'}
+                  {savingAudio ? t('composer.saving') : t('composer.saveAudio')}
                 </button>
               </div>
             </div>
@@ -230,15 +243,15 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
                   {recorder.status === 'recording'
                     ? formatDuration(recorder.elapsed)
                     : recorder.status === 'starting'
-                      ? 'Preparando…'
-                      : 'Procesando…'}
+                      ? t('composer.status.preparing')
+                      : t('composer.status.processing')}
                 </span>
                 <span className="rec-status">
                   {recorder.status === 'recording'
-                    ? 'Grabando'
+                    ? t('composer.status.recording')
                     : recorder.status === 'starting'
-                      ? 'Micrófono'
-                      : 'Un momento'}
+                      ? t('composer.status.microphone')
+                      : t('composer.status.moment')}
                 </span>
               </div>
               {recorder.liveNotice && <p className="notice info">{recorder.liveNotice}</p>}
@@ -247,14 +260,14 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
                   {recorder.transcript ? (
                     <p>{recorder.transcript}</p>
                   ) : (
-                    <p className="muted">Empieza a hablar… la transcripción aparecerá aquí.</p>
+                    <p className="muted">{t('composer.livePlaceholder')}</p>
                   )}
                 </div>
               )}
               {recorder.status === 'recording' && (
                 <div className="composer-actions">
                   <button type="button" className="btn ghost" onClick={recorder.cancel}>
-                    Cancelar
+                    {t('common.cancel')}
                   </button>
                   <button
                     type="button"
@@ -262,7 +275,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
                     onClick={() => void stopRecording()}
                   >
                     <Icon name="stop" size={16} />
-                    Detener y guardar
+                    {t('composer.stopAndSave')}
                   </button>
                 </div>
               )}
@@ -273,26 +286,17 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
                 type="button"
                 className="mic-button"
                 onClick={() => void startRecording()}
-                aria-label="Empezar a grabar"
+                aria-label={t('composer.startAria')}
               >
                 <Icon name="mic" size={30} />
               </button>
               <div className="recorder-copy">
-                <strong>Pulsa el micrófono y habla con calma</strong>
-                <p className="hint">
-                  Se guardará el audio y su transcripción en español.
-                  {recorder.speechSupported
-                    ? hasApiKey
-                      ? ' La transcripción se hará con IA si el dictado en vivo no está disponible.'
-                      : ' Si tu navegador no transcribe en vivo, podrás escribirla a mano.'
-                    : desktop
-                      ? ' En la app de escritorio no hay dictado en vivo: escribe la transcripción a mano o activa la transcripción con IA.'
-                      : ' Este navegador no transcribe en vivo: podrás escribir la transcripción a mano.'}
-                </p>
+                <strong>{t('composer.micTitle')}</strong>
+                <p className="hint">{micHint}</p>
                 {!hasApiKey && onOpenSettings && (
                   <button type="button" className="link-btn" onClick={onOpenSettings}>
                     <Icon name="sparkles" size={14} />
-                    Activar transcripción con IA en Ajustes
+                    {t('composer.enableAI')}
                   </button>
                 )}
               </div>

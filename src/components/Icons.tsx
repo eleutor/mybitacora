@@ -26,7 +26,8 @@ export type IconName =
   | 'moon'
   | 'refresh'
   | 'info'
-  | 'image';
+  | 'image'
+  | 'lock';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   sun: (
@@ -114,6 +115,12 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <rect x="3" y="3" width="18" height="18" rx="2" />
       <circle cx="9" cy="9" r="2" />
       <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
     </>
   ),
 };
