@@ -1,6 +1,10 @@
 const LOCK_STORAGE = 'mybitacora.lock';
 const LOCK_VERSION = 1;
-const ITERATIONS = 210_000;
+// OWASP recommends 600,000 iterations for PBKDF2-HMAC-SHA256 (2023+).
+// Existing locks keep working because the iteration count is stored per config.
+const ITERATIONS = 600_000;
+const SALT_BYTES = 16;
+const HASH_BYTES = 32;
 
 export type LockType = 'pin' | 'password';
 
@@ -65,18 +69,26 @@ function equalHashes(a: string, b: string): boolean {
 function isLockConfig(value: unknown): value is LockConfig {
   if (!value || typeof value !== 'object') return false;
   const candidate = value as Partial<LockConfig>;
-  return (
-    candidate.version === LOCK_VERSION &&
-    (candidate.type === 'pin' || candidate.type === 'password') &&
-    typeof candidate.salt === 'string' &&
-    candidate.salt.length > 0 &&
-    typeof candidate.hash === 'string' &&
-    candidate.hash.length > 0 &&
-    typeof candidate.iterations === 'number' &&
-    Number.isInteger(candidate.iterations) &&
-    candidate.iterations >= 10_000 &&
-    candidate.iterations <= 2_000_000
-  );
+  if (
+    candidate.version !== LOCK_VERSION ||
+    (candidate.type !== 'pin' && candidate.type !== 'password') ||
+    typeof candidate.salt !== 'string' ||
+    typeof candidate.hash !== 'string' ||
+    typeof candidate.iterations !== 'number' ||
+    !Number.isInteger(candidate.iterations) ||
+    candidate.iterations < 10_000 ||
+    candidate.iterations > 2_000_000
+  ) {
+    return false;
+  }
+  try {
+    return (
+      atob(candidate.salt).length === SALT_BYTES &&
+      atob(candidate.hash).length === HASH_BYTES
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function getLockConfig(): LockConfig | null {
@@ -102,7 +114,8 @@ export function validateLockSecret(type: LockType, secret: string): LockValidati
 }
 
 export async function setLock(type: LockType, secret: string): Promise<void> {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
+  getSubtle();
+  const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
   const hash = await deriveHash(secret, salt, ITERATIONS);
   const config: LockConfig = {
     version: LOCK_VERSION,

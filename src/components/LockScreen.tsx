@@ -13,6 +13,7 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
   const [secret, setSecret] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failedAttempts, setFailedAttempts] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const type = config?.type ?? 'password';
 
@@ -39,7 +40,14 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
       }
       setSecret('');
       setError(t(type === 'pin' ? 'lock.errorPin' : 'lock.errorPassword'));
+      const attempts = failedAttempts + 1;
+      setFailedAttempts(attempts);
       inputRef.current?.focus();
+      // Slow down casual guessing from the lock screen (the hash itself is still
+      // only a client-side gate and does not encrypt the diary data).
+      await new Promise<void>((resolve) => {
+        window.setTimeout(resolve, Math.min(3000, attempts * 400));
+      });
     } catch {
       setError(t('lock.errorGeneric'));
     } finally {

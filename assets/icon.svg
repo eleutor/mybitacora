@@ -1,11 +1,200 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8b5cf6" />
-      <stop offset="1" stop-color="#6d28d9" />
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5f8570" />
+      <stop offset="0.45" stop-color="#3f6352" />
+      <stop offset="1" stop-color="#243d31" />
     </linearGradient>
+    <linearGradient id="leatherDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d4a3c" />
+      <stop offset="1" stop-color="#182a21" />
+    </linearGradient>
+    <linearGradient id="spine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1c3027" />
+      <stop offset="0.55" stop-color="#2d4a3c" />
+      <stop offset="1" stop-color="#223a2f" />
+    </linearGradient>
+    <linearGradient id="pages" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9c8a4" />
+      <stop offset="0.22" stop-color="#f5ecd6" />
+      <stop offset="0.78" stop-color="#efe2c6" />
+      <stop offset="1" stop-color="#cdb98f" />
+    </linearGradient>
+    <linearGradient id="pageBottom" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8d9b9" />
+      <stop offset="1" stop-color="#c7b186" />
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe8aa" />
+      <stop offset="0.45" stop-color="#d9af5d" />
+      <stop offset="1" stop-color="#9a7234" />
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c96e57" />
+      <stop offset="1" stop-color="#9c4b3d" />
+    </linearGradient>
+    <radialGradient id="medallion" cx="0.38" cy="0.32" r="0.85">
+      <stop offset="0" stop-color="#355646" />
+      <stop offset="1" stop-color="#1b3026" />
+    </radialGradient>
+    <clipPath id="coverClip">
+      <rect x="88" y="44" width="322" height="404" rx="26" />
+    </clipPath>
+    <clipPath id="pageClip">
+      <rect x="150" y="70" width="302" height="400" rx="16" />
+    </clipPath>
+    <g id="mainPoint">
+      <path d="M 0 -58 L -12 -12 L 0 0 Z" fill="#b88a42" />
+      <path d="M 0 -58 L 12 -12 L 0 0 Z" fill="#f1d58c" />
+      <path d="M 0 -58 L -12 -12 L 0 0 L 12 -12 Z" fill="none" stroke="#6f5225" stroke-width="1.3" stroke-linejoin="round" />
+    </g>
+    <g id="diagPoint">
+      <path d="M 0 -38 L -8 -9 L 0 0 Z" fill="#8f6a32" />
+      <path d="M 0 -38 L 8 -9 L 0 0 Z" fill="#d9b467" />
+      <path d="M 0 -38 L -8 -9 L 0 0 L 8 -9 Z" fill="none" stroke="#6f5225" stroke-width="1.1" stroke-linejoin="round" />
+    </g>
+    <g id="wave" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M -54 0 C -40 -10 -27 -10 -13 0 C 1 10 14 10 28 0 C 42 -10 55 -10 69 0" />
+    </g>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)" />
-  <path d="M17 45V21.5c0-1.4 1.6-2.1 2.7-1.2L32 31.6l12.3-11.3c1.1-.9 2.7-.2 2.7 1.2V45" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-  <circle cx="48" cy="15.5" r="3.2" fill="#fde68a" />
+
+  <!-- Back cover rim and page block -->
+  <rect x="142" y="64" width="318" height="414" rx="26" fill="url(#leatherDark)" />
+  <rect x="142" y="64" width="318" height="414" rx="26" fill="none" stroke="#122119" stroke-width="4" />
+  <rect x="150" y="70" width="302" height="400" rx="16" fill="url(#pages)" stroke="#b59f74" stroke-width="2.5" />
+
+  <g clip-path="url(#pageClip)">
+    <!-- stacked page edges (right) -->
+    <rect x="408" y="70" width="48" height="400" fill="#e3d3b2" />
+    <g stroke="#b8a37a" stroke-width="1.4" opacity="0.85">
+      <line x1="412" y1="86" x2="450" y2="86" /><line x1="412" y1="96" x2="450" y2="96" />
+      <line x1="412" y1="106" x2="450" y2="106" /><line x1="412" y1="116" x2="450" y2="116" />
+      <line x1="412" y1="126" x2="450" y2="126" /><line x1="412" y1="136" x2="450" y2="136" />
+      <line x1="412" y1="146" x2="450" y2="146" /><line x1="412" y1="156" x2="450" y2="156" />
+      <line x1="412" y1="166" x2="450" y2="166" /><line x1="412" y1="176" x2="450" y2="176" />
+      <line x1="412" y1="186" x2="450" y2="186" /><line x1="412" y1="196" x2="450" y2="196" />
+      <line x1="412" y1="206" x2="450" y2="206" /><line x1="412" y1="216" x2="450" y2="216" />
+      <line x1="412" y1="226" x2="450" y2="226" /><line x1="412" y1="236" x2="450" y2="236" />
+      <line x1="412" y1="246" x2="450" y2="246" /><line x1="412" y1="256" x2="450" y2="256" />
+      <line x1="412" y1="266" x2="450" y2="266" /><line x1="412" y1="276" x2="450" y2="276" />
+      <line x1="412" y1="286" x2="450" y2="286" /><line x1="412" y1="296" x2="450" y2="296" />
+      <line x1="412" y1="306" x2="450" y2="306" /><line x1="412" y1="316" x2="450" y2="316" />
+      <line x1="412" y1="326" x2="450" y2="326" /><line x1="412" y1="336" x2="450" y2="336" />
+      <line x1="412" y1="346" x2="450" y2="346" /><line x1="412" y1="356" x2="450" y2="356" />
+      <line x1="412" y1="366" x2="450" y2="366" /><line x1="412" y1="376" x2="450" y2="376" />
+      <line x1="412" y1="386" x2="450" y2="386" /><line x1="412" y1="396" x2="450" y2="396" />
+      <line x1="412" y1="406" x2="450" y2="406" /><line x1="412" y1="416" x2="450" y2="416" />
+      <line x1="412" y1="426" x2="450" y2="426" /><line x1="412" y1="436" x2="450" y2="436" />
+      <line x1="412" y1="446" x2="450" y2="446" /><line x1="412" y1="456" x2="450" y2="456" />
+    </g>
+    <rect x="404" y="70" width="12" height="400" fill="#8d7a56" opacity="0.35" />
+    <!-- stacked page edges (bottom) -->
+    <rect x="150" y="442" width="302" height="28" fill="url(#pageBottom)" />
+    <g stroke="#aa9469" stroke-width="1.4" opacity="0.85">
+      <line x1="170" y1="449" x2="446" y2="449" /><line x1="170" y1="456" x2="446" y2="456" />
+      <line x1="170" y1="463" x2="446" y2="463" />
+    </g>
+    <rect x="150" y="438" width="302" height="8" fill="#8d7a56" opacity="0.35" />
+  </g>
+
+  <!-- Front cover -->
+  <rect x="88" y="44" width="322" height="404" rx="26" fill="url(#leather)" stroke="#16271f" stroke-width="4" />
+
+  <g clip-path="url(#coverClip)">
+    <!-- soft light across the cover -->
+    <path d="M 150 44 L 410 44 L 410 180 C 340 130 250 112 150 96 Z" fill="#a9c7b4" opacity="0.13" />
+    <path d="M 88 448 L 410 448 L 410 360 C 330 410 220 426 88 404 Z" fill="#0f1c16" opacity="0.24" />
+
+    <!-- spine -->
+    <rect x="88" y="44" width="64" height="404" fill="url(#spine)" />
+    <rect x="148" y="44" width="8" height="404" fill="#14241c" opacity="0.45" />
+    <rect x="90" y="44" width="6" height="404" fill="#9bbba7" opacity="0.16" />
+
+    <!-- raised bands on the spine -->
+    <g>
+      <rect x="88" y="86" width="64" height="13" fill="#3a5b4a" />
+      <rect x="88" y="86" width="64" height="13" fill="none" stroke="#16271f" stroke-width="2" />
+      <line x1="90" y1="96" x2="150" y2="96" stroke="#d7b56f" stroke-width="2.2" opacity="0.8" />
+      <rect x="88" y="178" width="64" height="13" fill="#3a5b4a" />
+      <rect x="88" y="178" width="64" height="13" fill="none" stroke="#16271f" stroke-width="2" />
+      <line x1="90" y1="188" x2="150" y2="188" stroke="#d7b56f" stroke-width="2.2" opacity="0.8" />
+      <rect x="88" y="270" width="64" height="13" fill="#3a5b4a" />
+      <rect x="88" y="270" width="64" height="13" fill="none" stroke="#16271f" stroke-width="2" />
+      <line x1="90" y1="280" x2="150" y2="280" stroke="#d7b56f" stroke-width="2.2" opacity="0.8" />
+      <rect x="88" y="362" width="64" height="13" fill="#3a5b4a" />
+      <rect x="88" y="362" width="64" height="13" fill="none" stroke="#16271f" stroke-width="2" />
+      <line x1="90" y1="372" x2="150" y2="372" stroke="#d7b56f" stroke-width="2.2" opacity="0.8" />
+    </g>
+    <!-- stitching between spine and cover -->
+    <line x1="160" y1="62" x2="160" y2="430" stroke="#ead8ae" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 9" opacity="0.62" />
+
+    <!-- gold frame -->
+    <rect x="116" y="63" width="282" height="366" rx="17" fill="none" stroke="#d9b76f" stroke-width="3" opacity="0.62" />
+    <rect x="125" y="72" width="264" height="348" rx="12" fill="none" stroke="#d9b76f" stroke-width="1.3" opacity="0.38" />
+
+    <!-- brass corner guards -->
+    <path d="M 410 44 L 410 102 L 352 44 Z" fill="url(#brass)" stroke="#7f5f2c" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M 410 44 L 410 84 L 370 44 Z" fill="none" stroke="#7f5f2c" stroke-width="1.2" opacity="0.65" />
+    <path d="M 410 448 L 410 390 L 352 448 Z" fill="url(#brass)" stroke="#7f5f2c" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M 410 448 L 410 408 L 370 448 Z" fill="none" stroke="#7f5f2c" stroke-width="1.2" opacity="0.65" />
+    <path d="M 88 448 L 88 390 L 146 448 Z" fill="url(#brass)" stroke="#7f5f2c" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M 88 448 L 88 408 L 128 448 Z" fill="none" stroke="#7f5f2c" stroke-width="1.2" opacity="0.65" />
+    <path d="M 88 44 L 88 102 L 146 44 Z" fill="url(#brass)" stroke="#7f5f2c" stroke-width="2.4" stroke-linejoin="round" />
+    <path d="M 88 44 L 88 84 L 128 44 Z" fill="none" stroke="#7f5f2c" stroke-width="1.2" opacity="0.65" />
+
+    <!-- small corner rivets -->
+    <g fill="#f7e6b1" stroke="#7f5f2c" stroke-width="1">
+      <circle cx="391" cy="63" r="3.2" /><circle cx="391" cy="429" r="3.2" />
+      <circle cx="107" cy="429" r="3.2" /><circle cx="107" cy="63" r="3.2" />
+    </g>
+
+    <!-- tiny stars -->
+    <g fill="#e6c883" opacity="0.8">
+      <path d="M 190 92 l 3.2 8.2 8.2 3.2 -8.2 3.2 -3.2 8.2 -3.2 -8.2 -8.2 -3.2 8.2 -3.2 Z" />
+      <path d="M 365 368 l 2.6 6.6 6.6 2.6 -6.6 2.6 -2.6 6.6 -2.6 -6.6 -6.6 -2.6 6.6 -2.6 Z" />
+    </g>
+
+    <!-- compass medallion -->
+    <g transform="translate(280 216)">
+      <circle r="76" fill="url(#medallion)" stroke="#d9b76f" stroke-width="4.5" />
+      <circle r="68" fill="none" stroke="#d9b76f" stroke-width="2" opacity="0.75" />
+      <circle r="63" fill="none" stroke="#e8ce8f" stroke-width="7" pathLength="360" stroke-dasharray="2 13" opacity="0.82" />
+      <circle r="55" fill="none" stroke="#e8ce8f" stroke-width="1.2" opacity="0.5" />
+
+      <!-- 8 point compass rose -->
+      <g>
+        <use xlink:href="#diagPoint" transform="rotate(45)" />
+        <use xlink:href="#diagPoint" transform="rotate(135)" />
+        <use xlink:href="#diagPoint" transform="rotate(225)" />
+        <use xlink:href="#diagPoint" transform="rotate(315)" />
+        <use xlink:href="#mainPoint" />
+        <use xlink:href="#mainPoint" transform="rotate(90)" />
+        <use xlink:href="#mainPoint" transform="rotate(180)" />
+        <use xlink:href="#mainPoint" transform="rotate(270)" />
+      </g>
+      <circle r="11" fill="#20372c" stroke="#e6c883" stroke-width="3" />
+      <circle r="3.6" fill="#f7e4a8" />
+
+      <!-- north marker -->
+      <path d="M 0 -86 L 6 -76 L 0 -70 L -6 -76 Z" fill="#f3d58f" stroke="#7f5f2c" stroke-width="1" />
+    </g>
+
+    <!-- nautical waves under the compass -->
+    <g stroke="#d9b76f" stroke-width="2.4" opacity="0.7">
+      <use xlink:href="#wave" transform="translate(238 318)" />
+    </g>
+    <g stroke="#d9b76f" stroke-width="1.8" opacity="0.5">
+      <use xlink:href="#wave" transform="translate(292 334)" />
+    </g>
+
+    <!-- embossed title plaque -->
+    <rect x="206" y="356" width="148" height="46" rx="10" fill="#1c3328" opacity="0.72" stroke="#d9b76f" stroke-width="2" />
+    <line x1="232" y1="374" x2="328" y2="374" stroke="#e7cb86" stroke-width="3.4" stroke-linecap="round" />
+    <line x1="252" y1="387" x2="308" y2="387" stroke="#e7cb86" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+  </g>
+
+  <!-- Ribbon bookmark hanging from the bottom -->
+  <path d="M 326 438 L 326 500 L 343 486 L 360 500 L 360 438 Z" fill="url(#ribbon)" stroke="#743a2e" stroke-width="2.2" stroke-linejoin="round" />
+  <line x1="332" y1="446" x2="332" y2="484" stroke="#e4a590" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.75" />
+  <line x1="354" y1="446" x2="354" y2="484" stroke="#e4a590" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.75" />
 </svg>

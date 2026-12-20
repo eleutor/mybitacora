@@ -182,6 +182,8 @@ export function SettingsModal({
     setMessage(null);
     try {
       await clearAll();
+      setApiKey('');
+      setApiKeyDraft('');
       await refresh();
       setConfirmClear(false);
       setMessage({

@@ -113,8 +113,10 @@ const es = {
   'settings.data.imported':
     'Copia importada: {days} días, {entries} entradas y {photos} fotos.',
   'settings.data.importError': 'No se pudo importar: {error}',
-  'settings.data.cleared.desktop': 'Se han borrado todos los datos de este equipo.',
-  'settings.data.cleared.browser': 'Se han borrado todos los datos de este navegador.',
+  'settings.data.cleared.desktop':
+    'Se han borrado todos los datos de este equipo, incluida la clave de OpenAI.',
+  'settings.data.cleared.browser':
+    'Se han borrado todos los datos de este navegador, incluida la clave de OpenAI.',
   'settings.data.clearError': 'No se pudo borrar: {error}',
   'settings.updates.title': 'Aplicación y actualizaciones',
   'settings.updates.hint.desktop':
@@ -406,6 +408,8 @@ const es = {
   'backup.readError': 'No se pudo leer el archivo',
   'backup.invalidJson': 'El archivo no es un JSON válido.',
   'backup.invalidBackup': 'El archivo no es una copia de seguridad de Mi Bitácora.',
+  'backup.invalidMedia': 'La copia contiene un archivo multimedia no válido.',
+  'backup.tooLarge': 'La copia es demasiado grande para importarla en este dispositivo.',
   'date.weekday.0': 'lunes',
   'date.weekday.1': 'martes',
   'date.weekday.2': 'miércoles',
@@ -521,8 +525,10 @@ const gl: Record<TranslationKey, string> = {
   'settings.data.imported':
     'Copia importada: {days} días, {entries} entradas e {photos} fotos.',
   'settings.data.importError': 'Non se puido importar: {error}',
-  'settings.data.cleared.desktop': 'Borráronse todos os datos deste equipo.',
-  'settings.data.cleared.browser': 'Borráronse todos os datos deste navegador.',
+  'settings.data.cleared.desktop':
+    'Borráronse todos os datos deste equipo, incluída a clave de OpenAI.',
+  'settings.data.cleared.browser':
+    'Borráronse todos os datos deste navegador, incluída a clave de OpenAI.',
   'settings.data.clearError': 'Non se puido borrar: {error}',
   'settings.updates.title': 'Aplicación e actualizacións',
   'settings.updates.hint.desktop':
@@ -814,6 +820,8 @@ const gl: Record<TranslationKey, string> = {
   'backup.readError': 'Non se puido ler o ficheiro',
   'backup.invalidJson': 'O ficheiro non é un JSON válido.',
   'backup.invalidBackup': 'O ficheiro non é unha copia de seguridade de Mi Bitácora.',
+  'backup.invalidMedia': 'A copia contén un ficheiro multimedia non válido.',
+  'backup.tooLarge': 'A copia é demasiado grande para importala neste dispositivo.',
   'date.weekday.0': 'luns',
   'date.weekday.1': 'martes',
   'date.weekday.2': 'mércores',

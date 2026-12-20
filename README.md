@@ -72,7 +72,8 @@ En **Ajustes → Bloqueo de acceso** puedes activar un **PIN de 4 a 8 dígitos**
 - Las fotos grandes se reducen a un máximo de 1920 px y se recomprimen a JPEG para ocupar menos espacio; las pequeñas se guardan tal cual.
 - **Exportar copia** genera un JSON con días, entradas, audios y fotos en base64; **Importar copia** sustituye los datos actuales. Puede ser un archivo grande si tienes muchas fotos.
 - Cambiar de navegador, borrar los datos del sitio o desinstalar/limpiar los datos de la app implica perder la información si no has exportado una copia.
-- La **clave de OpenAI** se guarda aparte (en `localStorage`), no se exporta y no se comparte con el actualizador.
+- La **clave de OpenAI** se guarda aparte (en `localStorage`), no se exporta, no se comparte con el actualizador y se elimina al pulsar **Borrar todos mis datos**.
+- La **auditoría de seguridad** de la app, la configuración Tauri y la cadena de publicación está en [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 
 ## Desarrollo web
 
