@@ -122,7 +122,7 @@ const es = {
   'settings.updates.hint.desktop':
     'Versión {version}. Las actualizaciones se descargan desde el canal oficial y se verifican con firma digital antes de instalarse. Solo se comprueba al abrir la app (una vez al día) o cuando tú lo pidas.',
   'settings.updates.hint.web':
-    'Versión web {version}. Las actualizaciones automáticas con aviso están disponibles en la aplicación de escritorio.',
+    'Versión web {version}. Esta versión se actualiza al recargar la página; las actualizaciones automáticas con aviso están disponibles en la aplicación de escritorio.',
   'settings.updates.check': 'Comprobar actualizaciones',
   'settings.updates.checking': 'Comprobando…',
   'settings.updates.upToDate': 'Estás al día',
@@ -534,7 +534,7 @@ const gl: Record<TranslationKey, string> = {
   'settings.updates.hint.desktop':
     'Versión {version}. As actualizacións descárganse desde a canle oficial e vérifícanse con sinatura dixital antes de instalarse. Só se comproba ao abrir a app (unha vez ao día) ou cando ti o pidas.',
   'settings.updates.hint.web':
-    'Versión web {version}. As actualizacións automáticas con aviso están dispoñibles na aplicación de escritorio.',
+    'Versión web {version}. Esta versión actualízase ao recargar a páxina; as actualizacións automáticas con aviso están dispoñibles na aplicación de escritorio.',
   'settings.updates.check': 'Comprobar actualizacións',
   'settings.updates.checking': 'Comprobando…',
   'settings.updates.upToDate': 'Estás ao día',

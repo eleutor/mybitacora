@@ -39,6 +39,19 @@ En **Ajustes → Bloqueo de acceso** puedes activar un **PIN de 4 a 8 dígitos**
 - Para cambiar o quitar el bloqueo hay que introducir el PIN o contraseña actual.
 - **Importante**: el bloqueo protege el acceso desde la app, pero **no cifra** los datos guardados en IndexedDB ni sustituye la contraseña de Windows/BitLocker. Si olvidas el PIN o la contraseña no hay recuperación desde la app (para más protección, usa la contraseña de tu cuenta de Windows y activa BitLocker).
 
+## Aplicación móvil (PWA para Android e iPhone)
+
+La misma aplicación web se publica como **PWA instalable** en GitHub Pages:
+
+**https://eleutor.github.io/mybitacora/**
+
+- **Android (Chrome/Edge):** abre el enlace y pulsa **Instalar aplicación** o el menú **⋮ → Añadir a pantalla de inicio**. Se abre a pantalla completa, sin barra del navegador, y funciona sin conexión tras la primera carga.
+- **iPhone/iPad (Safari):** abre el enlace, pulsa **Compartir → Añadir a pantalla de inicio**. Se abre como app independiente.
+- **Actualizaciones:** la PWA se actualiza sola al recargar (el service worker descarga la versión nueva); no hay instalador ni que descargar APK. En el escritorio móvil la app queda instalada con su icono y nombre.
+- **Datos:** se guardan solo en el navegador/dispositivo (IndexedDB), separados por dispositivo y navegador. Para pasar tu bitácora del PC al móvil (o entre móviles), exporta una copia desde **Ajustes → Tus datos → Exportar copia** e impórtala en el destino. La clave de OpenAI no viaja en la copia; si quieres transcripción con IA en el móvil, vuelve a introducirla en Ajustes.
+- **Micrófono:** funciona en Android Chrome/Edge y en iOS Safari actualizado (la PWA se sirve por HTTPS); si no hay dictado en vivo, el audio se guarda y la transcripción se escribe a mano o se hace con Whisper/OpenAI.
+- **Instalar como app nativa de tienda (opcional):** Tauri 2 permite empaquetar la misma base como app Android (APK/AAB) mediante `tauri android` y publicarla en Google Play (cuenta de desarrollador de pago único) o distribuir el APK firmado; iOS nativo requiere macOS/Xcode y cuenta de Apple Developer. La PWA evita esos requisitos y funciona ya en ambos sistemas.
+
 ## Aplicación de escritorio (Windows)
 
 - **Instalación por usuario**, sin permisos de administrador (`installMode: currentUser`).
@@ -84,7 +97,7 @@ npm run build    # comprobación de tipos + build de producción en dist/
 npm run preview  # sirve la build de producción
 ```
 
-Stack: React 19, TypeScript, Vite e IndexedDB (`idb`). Sin backend.
+Stack: React 19, TypeScript, Vite e IndexedDB (`idb`). Sin backend. El build de producción usa rutas relativas (`base: './'`) y se publica en GitHub Pages con `.github/workflows/pages.yml` en cada push a `main`; incluye `manifest.webmanifest`, iconos PWA y un service worker (`public/sw.js`) para funcionar sin conexión.
 
 ## Desarrollo de escritorio
 

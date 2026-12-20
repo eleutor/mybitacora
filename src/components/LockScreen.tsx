@@ -59,7 +59,7 @@ export function LockScreen({ onUnlocked }: LockScreenProps) {
     <div className="lock-screen">
       <form className="lock-card" onSubmit={(event) => void submit(event)}>
         <div className="lock-brand">
-          <img src="/icon.svg" width={44} height={44} alt="" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} width={44} height={44} alt="" />
           <span className="lock-brand-name">Mi Bitácora</span>
         </div>
         <div className="lock-icon" aria-hidden="true">

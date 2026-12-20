@@ -101,7 +101,7 @@ function Shell({ onLockNow, onLockStateChange }: ShellProps) {
       <header className="topbar">
         <div className="topbar-inner">
           <button type="button" className="brand" onClick={goToday} aria-label={t('app.brandAria')}>
-            <img src="/icon.svg" width={32} height={32} alt="" />
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} width={32} height={32} alt="" />
             <span className="brand-text">
               <span className="brand-name">Mi Bitácora</span>
               <span className="brand-tag">{t('app.tagline')}</span>

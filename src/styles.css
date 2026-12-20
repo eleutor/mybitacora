@@ -204,6 +204,7 @@ h3 {
   position: sticky;
   top: 0;
   z-index: 30;
+  padding-top: env(safe-area-inset-top);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -3522,8 +3523,27 @@ h3 {
 }
 
 @media (max-width: 640px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   .topbar-inner {
     padding: 8px 14px;
+  }
+
+  input,
+  textarea,
+  select {
+    /* Avoid automatic zoom on focus in mobile browsers (iOS Safari). */
+    font-size: 16px;
+  }
+
+  button {
+    touch-action: manipulation;
+  }
+
+  .lock-screen {
+    padding-top: calc(24px + env(safe-area-inset-top));
   }
 
   .card {
