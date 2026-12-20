@@ -22,6 +22,7 @@ import {
   type LockType,
 } from '../lib/lock';
 import { getApiKey, setApiKey, type ThemePreference } from '../lib/settings';
+import { manualInstallerUrl, openExternalUrl, releasePageUrl } from '../lib/updates';
 import { Icon } from './Icons';
 
 interface SettingsModalProps {
@@ -116,6 +117,13 @@ export function SettingsModal({
   });
   const cleanSecret = (type: LockType, value: string) =>
     type === 'pin' ? value.replace(/\D/g, '') : value;
+
+  const openUpdateLink = async (url: string) => {
+    const ok = await openExternalUrl(url);
+    if (!ok) {
+      setMessage({ kind: 'error', text: t('updates.manual.error') });
+    }
+  };
 
   const saveKey = () => {
     setApiKey(apiKeyDraft);
@@ -601,23 +609,49 @@ export function SettingsModal({
                       <span className="hint">{t('settings.updates.dontClose')}</span>
                     </div>
                   ) : (
-                    <div className="updater-row">
-                      <button
-                        type="button"
-                        className="btn primary"
-                        onClick={() => void updater.install()}
-                        disabled={updater.busy}
-                      >
-                        <Icon
-                          name={updater.error?.context === 'install' ? 'refresh' : 'download'}
-                          size={15}
-                        />
-                        {updater.error?.context === 'install'
-                          ? t('settings.updates.retryInstall')
-                          : t('settings.updates.install')}
-                      </button>
-                      <span className="hint">{t('settings.updates.installHint')}</span>
-                    </div>
+                    <>
+                      <div className="updater-row">
+                        <button
+                          type="button"
+                          className="btn primary"
+                          onClick={() => void updater.install()}
+                          disabled={updater.busy}
+                        >
+                          <Icon
+                            name={updater.error?.context === 'install' ? 'refresh' : 'download'}
+                            size={15}
+                          />
+                          {updater.error?.context === 'install'
+                            ? t('settings.updates.retryInstall')
+                            : t('settings.updates.install')}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn ghost"
+                          onClick={() =>
+                            void openUpdateLink(manualInstallerUrl(updater.updateInfo!.version))
+                          }
+                          disabled={updater.busy}
+                          title={t('updates.manual.downloadTitle')}
+                        >
+                          <Icon name="download" size={15} />
+                          {t('updates.manual.download')}
+                        </button>
+                        <span className="hint">{t('settings.updates.installHint')}</span>
+                      </div>
+                      <p className="hint update-manual-hint">
+                        {t('updates.manual.hint')}{' '}
+                        <button
+                          type="button"
+                          className="link-btn"
+                          onClick={() =>
+                            void openUpdateLink(releasePageUrl(updater.updateInfo!.version))
+                          }
+                        >
+                          {t('updates.manual.page')}
+                        </button>
+                      </p>
+                    </>
                   )}
                 </div>
               )}

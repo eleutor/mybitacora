@@ -17,6 +17,8 @@ pub fn run() {
         // Signed updates: the public key lives in tauri.conf.json, never a private key.
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        // Opens the release download link in the user's default browser.
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Mi Bitácora")

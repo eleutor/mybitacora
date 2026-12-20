@@ -1,5 +1,6 @@
 import type { UpdaterController } from '../hooks/useUpdater';
 import { formatNumber, useI18n, type TranslationKey } from '../lib/i18n';
+import { manualInstallerUrl, openExternalUrl } from '../lib/updates';
 import { Icon } from './Icons';
 
 function progressLabel(
@@ -90,6 +91,16 @@ export function UpdateBanner({ updater }: UpdateBannerProps) {
               disabled={updater.busy}
             >
               {t('updates.banner.later')}
+            </button>
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => void openExternalUrl(manualInstallerUrl(updateInfo.version))}
+              disabled={updater.busy}
+              title={t('updates.manual.downloadTitle')}
+            >
+              <Icon name="download" size={15} />
+              {t('updates.manual.download')}
             </button>
             <button
               type="button"
