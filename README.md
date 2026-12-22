@@ -2,7 +2,7 @@
 
 # Mi Bitácora
 
-Un rincón tranquilo para soltar el día. Al final de la jornada puedes escribir o grabar cómo te ha ido, ponerle una nota, rescatar **algo bueno del día** y guardar las **fotos** que lo representan. Todo se queda en tu equipo, sin cuentas, sin servidor y sin dinámicas que busquen que pases más tiempo en la app.
+Un rincón tranquilo para soltar el día y para dejar lo que piensas cuando aparece. Puedes apuntar un **pensamiento o reflexión** en cualquier momento, sin rellenar un día ni valorarlo, y también escribir o grabar cómo te ha ido, rescatar **algo bueno del día** y guardar las **fotos** que lo representan. Todo se queda en tu equipo, sin cuentas, sin servidor y sin dinámicas que busquen que pases más tiempo en la app.
 
 Disponible como **aplicación web** y como **aplicación de escritorio instalable para Windows** (Tauri 2). La versión de escritorio usa el WebView2 que ya trae Windows, consume pocos recursos y comprueba si hay actualizaciones firmadas para avisarte con calma. La interfaz está disponible en **español y galego**, con una apariencia serena y sin ruido visual.
 
@@ -10,11 +10,12 @@ Disponible como **aplicación web** y como **aplicación de escritorio instalabl
 
 ## Funcionalidades
 
-- **Hoy**: saludo según la hora del día y un ritual sencillo:
+- **Hoy**: saludo según la hora del día, una **captura rápida de pensamientos** («¿Qué tienes en la cabeza?», texto o voz, sin campos obligatorios) y un ritual sencillo:
   - **¿Qué tal ha ido el día?** Valoración con 5 caritas (😞 Día muy difícil → 😄 Gran día) y un resumen breve opcional.
-  - **Cuéntalo a tu manera**: notas escritas o audios grabados con su transcripción en español.
+  - **Lo que has guardado hoy**: notas escritas o audios grabados con su transcripción.
   - **Algo bueno del día**: un espacio cálido con una pregunta amable que cambia cada día («Otra idea» muestra otra). No tiene que ser nada grande.
   - **Fotos del día**: sube una o varias fotos (también arrastrándolas), velas a pantalla completa, pásalas con las flechas y quítalas cuando quieras.
+- **Pensamientos**: flujo cronológico de todos los pensamientos y reflexiones (notas y audios) agrupados por día, con búsqueda, filtro de notas/audios, edición y borrado. Es el sitio para dejar una idea o reflexión de un día cualquiera, sin valoración ni resumen.
 - **Diario**: todos los días guardados agrupados por mes, con búsqueda (notas, transcripciones, fotos, momentos buenos), filtros por valoración y acceso al detalle de cada día para editar o borrar.
 - **Calendario**: vista mensual con colores según la valoración, resumen breve de cada día, puntos para notas/audios/fotos, media y totales del mes. Pulsa cualquier día para abrirlo.
 - **Estadísticas**: sin prisas ni competiciones. Media de tus días, distribución de valoraciones, cómo has ido sintiendo los días (30 días / 90 días / año), días de la semana, cosas buenas rescatadas, fotos y tiempo hablado. Sin rachas ni notificaciones.
@@ -156,7 +157,7 @@ El repositorio debe ser **público** para que la app instalada pueda consultar `
 ```
 src/
   App.tsx                 navegación (hash), tema y layout
-  views/                  Hoy, Diario, Calendario, Estadísticas
+  views/                  Hoy, Pensamientos, Diario, Calendario, Estadísticas
   components/             editor del día, compositor de notas/audios, algo bueno, fotos, visor,
                           ajustes y aviso de actualización…
   context/JournalContext  estado y persistencia del diario (días, entradas, audios y fotos)

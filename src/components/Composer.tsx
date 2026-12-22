@@ -10,12 +10,15 @@ import { Icon } from './Icons';
 interface ComposerProps {
   date: string;
   onOpenSettings?: () => void;
+  /** 'thought' uses warmer copy for the free-form thought capture. */
+  variant?: 'day' | 'thought';
 }
 
 type Tab = 'write' | 'speak';
 
-export function Composer({ date, onOpenSettings }: ComposerProps) {
+export function Composer({ date, onOpenSettings, variant = 'day' }: ComposerProps) {
   const { t, lang } = useI18n();
+  const isThought = variant === 'thought';
   const { addTextEntry, addAudioEntry } = useJournal();
   const recorder = useRecorder();
   const desktop = isTauri();
@@ -130,8 +133,15 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
         : t('composer.micHint.noSpeech'));
 
   return (
-    <section className="composer card" aria-label={t('composer.aria')}>
-      <div className="composer-tabs" role="tablist" aria-label={t('composer.tabsAria')}>
+    <section
+      className={`composer card${isThought ? ' thought-composer' : ''}`}
+      aria-label={isThought ? t('capture.aria') : t('composer.aria')}
+    >
+      <div
+        className="composer-tabs"
+        role="tablist"
+        aria-label={isThought ? t('composer.thoughtTabsAria') : t('composer.tabsAria')}
+      >
         <button
           type="button"
           role="tab"
@@ -165,7 +175,7 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
         <div className="composer-panel" role="tabpanel">
           <textarea
             className="textarea composer-textarea"
-            placeholder={t('composer.placeholder')}
+            placeholder={isThought ? t('composer.thoughtPlaceholder') : t('composer.placeholder')}
             rows={4}
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -185,7 +195,11 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
               disabled={!text.trim() || savingText}
             >
               <Icon name="plus" size={17} />
-              {savingText ? t('composer.saving') : t('composer.save')}
+              {savingText
+                ? t('composer.saving')
+                : isThought
+                  ? t('composer.thoughtSave')
+                  : t('composer.save')}
             </button>
           </div>
         </div>
@@ -291,7 +305,9 @@ export function Composer({ date, onOpenSettings }: ComposerProps) {
                 <Icon name="mic" size={30} />
               </button>
               <div className="recorder-copy">
-                <strong>{t('composer.micTitle')}</strong>
+                <strong>
+                  {isThought ? t('composer.thoughtMicTitle') : t('composer.micTitle')}
+                </strong>
                 <p className="hint">{micHint}</p>
                 {!hasApiKey && onOpenSettings && (
                   <button type="button" className="link-btn" onClick={onOpenSettings}>

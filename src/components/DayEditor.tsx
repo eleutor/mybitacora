@@ -16,9 +16,11 @@ interface DayEditorProps {
   date: string;
   onOpenSettings?: () => void;
   onDeleted?: () => void;
+  /** On Hoy the quick capture already provides the composer above the day ritual. */
+  hideComposer?: boolean;
 }
 
-export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
+export function DayEditor({ date, onOpenSettings, onDeleted, hideComposer = false }: DayEditorProps) {
   const { t } = useI18n();
   const {
     days,
@@ -126,37 +128,43 @@ export function DayEditor({ date, onOpenSettings, onDeleted }: DayEditorProps) {
         />
       </section>
 
-      <section className="day-thoughts" aria-label={t('day.thoughtsAria')}>
-        <div className="section-head">
-          <div>
-            <h3>{t('day.thoughts.title')}</h3>
-            <p className="hint">{t('day.thoughts.hint')}</p>
-          </div>
-        </div>
-        <Composer date={date} onOpenSettings={onOpenSettings} />
-        {entries.length > 0 && (
-          <>
-            <div className="section-head entries-head">
-              <h3>{t('day.saved.title')}</h3>
-              <span className="muted small-text">
-                {entries.length === 1
-                  ? t('day.entries.one')
-                  : t('day.entries.other', { count: entries.length })}
-              </span>
-            </div>
-            <div className="entry-list">
-              {entries.map((entry) => (
-                <EntryCard
-                  key={entry.id}
-                  entry={entry}
-                  onSaveText={updateEntryText}
-                  onDelete={removeEntry}
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </section>
+      {(!hideComposer || entries.length > 0) && (
+        <section className="day-thoughts" aria-label={t('day.thoughtsAria')}>
+          {!hideComposer && (
+            <>
+              <div className="section-head">
+                <div>
+                  <h3>{t('day.thoughts.title')}</h3>
+                  <p className="hint">{t('day.thoughts.hint')}</p>
+                </div>
+              </div>
+              <Composer date={date} onOpenSettings={onOpenSettings} />
+            </>
+          )}
+          {entries.length > 0 && (
+            <>
+              <div className={`section-head${hideComposer ? '' : ' entries-head'}`}>
+                <h3>{t('day.saved.title')}</h3>
+                <span className="muted small-text">
+                  {entries.length === 1
+                    ? t('day.entries.one')
+                    : t('day.entries.other', { count: entries.length })}
+                </span>
+              </div>
+              <div className="entry-list">
+                {entries.map((entry) => (
+                  <EntryCard
+                    key={entry.id}
+                    entry={entry}
+                    onSaveText={updateEntryText}
+                    onDelete={removeEntry}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      )}
 
       <GoodThingCard
         date={date}

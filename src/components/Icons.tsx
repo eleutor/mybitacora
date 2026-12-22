@@ -27,7 +27,8 @@ export type IconName =
   | 'refresh'
   | 'info'
   | 'image'
-  | 'lock';
+  | 'lock'
+  | 'feather';
 
 const PATHS: Record<IconName, React.ReactNode> = {
   sun: (
@@ -121,6 +122,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
+  feather: (
+    <>
+      <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+      <path d="M16 8 2 22" />
+      <path d="M17.5 15H9" />
     </>
   ),
 };

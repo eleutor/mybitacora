@@ -14,13 +14,14 @@ import { SettingsModal } from './components/SettingsModal';
 import { UpdateBanner } from './components/UpdateBanner';
 import { useUpdater } from './hooks/useUpdater';
 import { TodayView } from './views/TodayView';
+import { ThoughtsView } from './views/ThoughtsView';
 import { DiaryView } from './views/DiaryView';
 import { CalendarView } from './views/CalendarView';
 import { StatsView } from './views/StatsView';
 
-type Route = 'hoy' | 'diario' | 'calendario' | 'estadisticas';
+type Route = 'hoy' | 'pensamientos' | 'diario' | 'calendario' | 'estadisticas';
 
-const ROUTES: Route[] = ['hoy', 'diario', 'calendario', 'estadisticas'];
+const ROUTES: Route[] = ['hoy', 'pensamientos', 'diario', 'calendario', 'estadisticas'];
 
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -62,6 +63,12 @@ function Shell({ onLockNow, onLockStateChange }: ShellProps) {
 
   const nav: { route: Route; label: string; shortLabel: string; icon: IconName }[] = [
     { route: 'hoy', label: t('nav.today'), shortLabel: t('nav.today'), icon: 'sun' },
+    {
+      route: 'pensamientos',
+      label: t('nav.thoughts'),
+      shortLabel: t('nav.thoughtsShort'),
+      icon: 'feather',
+    },
     { route: 'diario', label: t('nav.diary'), shortLabel: t('nav.diary'), icon: 'book' },
     {
       route: 'calendario',
@@ -169,6 +176,8 @@ function Shell({ onLockNow, onLockStateChange }: ShellProps) {
           </div>
         ) : route === 'hoy' ? (
           <TodayView onOpenSettings={openSettings} />
+        ) : route === 'pensamientos' ? (
+          <ThoughtsView onOpenSettings={openSettings} />
         ) : route === 'diario' ? (
           <DiaryView onOpenSettings={openSettings} onGoToday={goToday} />
         ) : route === 'calendario' ? (

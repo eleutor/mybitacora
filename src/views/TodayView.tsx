@@ -1,4 +1,5 @@
 import { DayEditor } from '../components/DayEditor';
+import { ThoughtCapture } from '../components/ThoughtCapture';
 import { todayKey } from '../lib/dates';
 import { useI18n } from '../lib/i18n';
 
@@ -29,7 +30,8 @@ export function TodayView({ onOpenSettings }: TodayViewProps) {
           <p className="today-hero-text">{greeting.text}</p>
         </div>
       </header>
-      <DayEditor key={today} date={today} onOpenSettings={onOpenSettings} />
+      <ThoughtCapture onOpenSettings={onOpenSettings} />
+      <DayEditor key={today} date={today} onOpenSettings={onOpenSettings} hideComposer />
     </div>
   );
 }

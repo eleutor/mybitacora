@@ -10,10 +10,12 @@ export const LANGUAGES: { value: Language; label: string }[] = [
 ];
 
 const es = {
-  'app.tagline': 'Tu día a día, con voz',
+  'app.tagline': 'Tus días y lo que piensas',
   'app.brandAria': 'Mi Bitácora, ir a hoy',
   'nav.aria': 'Secciones',
   'nav.today': 'Hoy',
+  'nav.thoughts': 'Pensamientos',
+  'nav.thoughtsShort': 'Pensar',
   'nav.diary': 'Diario',
   'nav.calendar': 'Calendario',
   'nav.stats': 'Estadísticas',
@@ -247,6 +249,34 @@ const es = {
   'composer.micHint.noSpeech':
     ' Este navegador no transcribe en vivo: podrás escribir la transcripción a mano.',
   'composer.enableAI': 'Activar transcripción con IA en Ajustes',
+  'composer.thoughtPlaceholder': 'Escribe una idea, una reflexión, algo que te ronde…',
+  'composer.thoughtSave': 'Guardar pensamiento',
+  'composer.thoughtMicTitle': 'Pulsa el micrófono y dilo con calma',
+  'composer.thoughtTabsAria': 'Tipo de pensamiento',
+
+  'capture.aria': 'Dejar un pensamiento',
+  'capture.eyebrow': 'Un lugar para lo que piensas',
+  'capture.title': '¿Qué tienes en la cabeza?',
+  'capture.hint':
+    'Déjalo aquí, aunque sea una frase suelta. No hace falta que sea sobre hoy ni que tenga sentido.',
+
+  'thoughts.eyebrow': 'Lo que has ido dejando',
+  'thoughts.title': 'Pensamientos',
+  'thoughts.searchPlaceholder': 'Buscar en tus pensamientos…',
+  'thoughts.searchAria': 'Buscar en los pensamientos',
+  'thoughts.filterAria': 'Filtrar pensamientos',
+  'thoughts.filterAll': 'Todos',
+  'thoughts.filterText': 'Notas',
+  'thoughts.filterAudio': 'Audios',
+  'thoughts.countOne': '1 pensamiento guardado',
+  'thoughts.countOther': '{count} pensamientos guardados',
+  'thoughts.groupCountOne': '1 pensamiento',
+  'thoughts.groupCountOther': '{count} pensamientos',
+  'thoughts.emptyTitle': 'Aquí irán apareciendo tus pensamientos',
+  'thoughts.emptyText':
+    'Deja el primero arriba, cuando quieras. Puede ser una idea, una duda, una reflexión o simplemente lo que tengas en la cabeza.',
+  'thoughts.noResults': 'No hay pensamientos que coincidan con tu búsqueda.',
+  'thoughts.clearFilters': 'Limpiar filtros',
 
   'good.aria': 'Algo bueno del día',
   'good.title': 'Algo bueno del día',
@@ -422,10 +452,12 @@ const es = {
 export type TranslationKey = keyof typeof es;
 
 const gl: Record<TranslationKey, string> = {
-  'app.tagline': 'O teu día a día, con voz',
+  'app.tagline': 'Os teus días e o que pensas',
   'app.brandAria': 'Mi Bitácora, ir a hoxe',
   'nav.aria': 'Seccións',
   'nav.today': 'Hoxe',
+  'nav.thoughts': 'Pensamentos',
+  'nav.thoughtsShort': 'Pensar',
   'nav.diary': 'Diario',
   'nav.calendar': 'Calendario',
   'nav.stats': 'Estatísticas',
@@ -659,6 +691,34 @@ const gl: Record<TranslationKey, string> = {
   'composer.micHint.noSpeech':
     ' Este navegador non transcribe en vivo: poderás escribir a transcrición a man.',
   'composer.enableAI': 'Activar transcrición con IA en Axustes',
+  'composer.thoughtPlaceholder': 'Escribe unha idea, unha reflexión, algo que che rolde…',
+  'composer.thoughtSave': 'Gardar pensamento',
+  'composer.thoughtMicTitle': 'Preme o micrófono e dilo con calma',
+  'composer.thoughtTabsAria': 'Tipo de pensamento',
+
+  'capture.aria': 'Deixar un pensamento',
+  'capture.eyebrow': 'Un lugar para o que pensas',
+  'capture.title': '¿Que tes na cabeza?',
+  'capture.hint':
+    'Déixao aquí, aínda que sexa unha frase solta. Non fai falta que sexa sobre hoxe nin que teña sentido.',
+
+  'thoughts.eyebrow': 'O que fuches deixando',
+  'thoughts.title': 'Pensamentos',
+  'thoughts.searchPlaceholder': 'Buscar nos teus pensamentos…',
+  'thoughts.searchAria': 'Buscar nos pensamentos',
+  'thoughts.filterAria': 'Filtrar pensamentos',
+  'thoughts.filterAll': 'Todos',
+  'thoughts.filterText': 'Notas',
+  'thoughts.filterAudio': 'Audios',
+  'thoughts.countOne': '1 pensamento gardado',
+  'thoughts.countOther': '{count} pensamentos gardados',
+  'thoughts.groupCountOne': '1 pensamento',
+  'thoughts.groupCountOther': '{count} pensamentos',
+  'thoughts.emptyTitle': 'Aquí irán aparecendo os teus pensamentos',
+  'thoughts.emptyText':
+    'Deixa o primeiro arriba, cando queiras. Pode ser unha idea, unha dúbida, unha reflexión ou simplemente o que teñas na cabeza.',
+  'thoughts.noResults': 'Non hai pensamentos que coincidan coa túa busca.',
+  'thoughts.clearFilters': 'Limpar filtros',
 
   'good.aria': 'Algo bo do día',
   'good.title': 'Algo bo do día',
